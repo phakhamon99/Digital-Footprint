@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Footprint ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์</title>
+  <!-- โหลด Tailwind CSS สำหรับจัดรูปแบบหน้าเว็บให้รองรับทั้งคอมพิวเตอร์และมือถือ -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ภาษาไทย Prompt และ Sarabun จาก Google Fonts เพื่อให้อ่านง่าย สบายตา -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ตั้งค่าฟอนต์หลักและการแสดงผลที่นุ่มนวล สบายตา */
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      transition: font-size 0.2s ease;
+    }
+    html.font-scale-lg {
+      font-size: 17.5px;
+    }
+    html.font-scale-xl {
+      font-size: 19px;
+    }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+      background-size: 24px 24px;
+      color: #1e293b;
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    /* แอนิเมชันเมื่อเปลี่ยนหน้า */
+    .page-fade-in {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* เอฟเฟกต์ยกตัวนุ่มนวลสำหรับการ์ดเนื้อหา */
+    .interactive-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    /* ปรับแต่ง Scrollbar ให้สะอาดตา */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- =====================================================================
+       แถบเมนูนำทางหลักชุดเดียวกันทุกหน้า (Unified Responsive Navigation Bar)
+       รองรับการแสดงผลทั้งบนคอมพิวเตอร์และมือถือ พร้อมอัปเดตเส้นทาง URL (#route)
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <!-- แถบวัดความคืบหน้าการเลื่อนอ่านหน้าปัจจุบัน -->
+    <div class="w-full h-1 bg-slate-100">
+      <div id="scroll-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 transition-all duration-150" style="width: 0%"></div>
+    </div>
+
+    <!-- แถบข้อมูลด้านบนสุด -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 text-slate-200 text-xs py-1.5 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          สื่อความรู้ดิจิทัลเพื่อการรู้เท่าทันโลกออนไลน์ • Digital Literacy Hub
+        </span>
+        <span class="text-slate-300">ผู้จัดทำ: <strong class="text-white font-semibold">ภคมน พรมดี</strong></span>
+      </div>
+    </div>
+
+    <!-- เมนูหลัก 7 หน้า -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- โลโก้และชื่อเว็บไซต์ -->
+        <a href="#home" onclick="navigateTo('home', event)" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <!-- ไอคอนรอยเท้าดิจิทัล (Inline SVG) -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-heading font-bold text-slate-900 text-base sm:text-lg block">Digital Footprint</span>
+            <span class="text-[11px] sm:text-xs text-sky-700 font-medium block">ร่องรอยดิจิทัลบนโลกออนไลน์</span>
+          </div>
+        </a>
+
+        <!-- เมนูสำหรับหน้าจอขนาดใหญ่ (Desktop Menu) -->
+        <nav aria-label="เมนูหลัก" class="hidden xl:flex items-center gap-1">
+          <a href="#home" data-route="home" onclick="navigateTo('home', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">1. หน้าแรก</a>
+          <a href="#law" data-route="law" onclick="navigateTo('law', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">2. กฎหมายดิจิทัล</a>
+          <a href="#ethics" data-route="ethics" onclick="navigateTo('ethics', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">3. จริยธรรมดิจิทัล</a>
+          <a href="#security" data-route="security" onclick="navigateTo('security', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">4. ความปลอดภัยดิจิทัล</a>
+          <a href="#case-study" data-route="case-study" onclick="navigateTo('case-study', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">5. กรณีศึกษา</a>
+          <a href="#quiz" data-route="quiz" onclick="navigateTo('quiz', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">6. แบบทดสอบ</a>
+          <a href="#references" data-route="references" onclick="navigateTo('references', event)" class="nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium transition-colors">7. แหล่งอ้างอิง</a>
+        </nav>
+
+        <!-- ปุ่มเปิด/ปิดเมนูสำหรับมือถือและแท็บเล็ต (Mobile Menu Toggle) -->
+        <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-menu" class="xl:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-700 hover:text-sky-700 hover:bg-sky-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <span class="sr-only">เปิดเมนูนำทาง</span>
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- เมนูแบบเลื่อนลงสำหรับมือถือและแท็บเล็ต (Mobile Drawer Menu) -->
+    <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-slate-200 px-4 pt-2 pb-4 shadow-lg">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        <a href="#home" data-route="home" onclick="navigateTo('home', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">1</span> หน้าแรก (Home)
+        </a>
+        <a href="#law" data-route="law" onclick="navigateTo('law', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">2</span> กฎหมายดิจิทัล (Digital Law)
+        </a>
+        <a href="#ethics" data-route="ethics" onclick="navigateTo('ethics', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">3</span> จริยธรรมดิจิทัล (Digital Ethics)
+        </a>
+        <a href="#security" data-route="security" onclick="navigateTo('security', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">4</span> ความปลอดภัยดิจิทัล (Digital Security)
+        </a>
+        <a href="#case-study" data-route="case-study" onclick="navigateTo('case-study', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">5</span> กรณีศึกษา (Case Study)
+        </a>
+        <a href="#quiz" data-route="quiz" onclick="navigateTo('quiz', event)" class="mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">6</span> แบบทดสอบ (Quiz)
+        </a>
+        <a href="#references" data-route="references" onclick="navigateTo('references', event)" class="mobile-nav-link sm:col-span-2 flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-xs flex items-center justify-center font-bold">7</span> แหล่งอ้างอิงและผู้จัดทำ (References)
+        </a>
+      </div>
+    </div>
+
+    <!-- แถบแสดงเส้นทาง URL ปัจจุบัน ปุ่มปรับขนาดตัวอักษร และความคืบหน้าการเรียนรู้ -->
+    <div class="bg-slate-50/90 border-t border-slate-200/80 py-1.5 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-2">
+          <span class="font-medium text-slate-500">เส้นทางหน้าปัจจุบัน:</span>
+          <code id="current-route-badge" class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 font-mono font-semibold">#home</code>
+          <span id="current-page-label" class="hidden md:inline text-slate-700 font-medium">— หน้าแรก (Home)</span>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4">
+          <!-- ปุ่มปรับขนาดตัวอักษรเพื่อความสบายตาในการอ่าน -->
+          <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 shadow-2xs" role="group" aria-label="ปรับขนาดตัวอักษร">
+            <span class="text-[11px] text-slate-500 px-1 hidden sm:inline">ขนาดอักษร:</span>
+            <button type="button" onclick="setFontScale('normal')" id="font-btn-normal" class="px-2 py-0.5 rounded-md text-xs font-heading font-bold bg-sky-600 text-white transition-colors" title="ขนาดปกติ">ก</button>
+            <button type="button" onclick="setFontScale('lg')" id="font-btn-lg" class="px-2 py-0.5 rounded-md text-xs font-heading font-bold text-slate-600 hover:bg-slate-100 transition-colors" title="ขนาดใหญ่">ก+</button>
+            <button type="button" onclick="setFontScale('xl')" id="font-btn-xl" class="px-2 py-0.5 rounded-md text-xs font-heading font-bold text-slate-600 hover:bg-slate-100 transition-colors" title="ขนาดใหญ่มาก">ก++</button>
+          </div>
+
+          <!-- ตัวชี้วัดการสำรวจครบ 7 หน้า -->
+          <div class="flex items-center gap-2">
+            <span>สำรวจแล้ว <strong id="visited-count" class="text-sky-700">1</strong>/7 หน้า</span>
+            <div class="w-16 sm:w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="visited-progress-bar" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 14.28%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       พื้นที่แสดงเนื้อหาหลักของแต่ละหน้า (Dynamic Page Container)
+       ===================================================================== -->
+  <main id="app-content" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- เนื้อหาของแต่ละหน้าจะถูกเรนเดอร์ที่นี่ผ่านระบบ Routing -->
+  </main>
+
+  <!-- ปุ่มเลื่อนกลับขึ้นด้านบนสุดแบบลอยตัว -->
+  <button id="back-to-top-btn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="เลื่อนขึ้นด้านบน" class="hidden fixed bottom-6 right-6 z-40 w-11 h-11 rounded-2xl bg-slate-900/90 hover:bg-sky-600 text-white shadow-lg backdrop-blur-sm flex items-center justify-center transition-all duration-200">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- =====================================================================
+       ส่วนท้ายของเว็บไซต์ (Unified Footer)
+       ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- ข้อมูลโครงการ -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+              </svg>
+            </div>
+            <h2 class="font-heading font-bold text-white text-base">Digital Footprint</h2>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            เว็บแอปพลิเคชันเผยแพร่ความรู้เรื่อง <strong class="text-slate-200">"Digital Footprint ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์"</strong> เพื่อเสริมสร้างความเข้าใจด้านกฎหมาย จริยธรรม และความปลอดภัยทางดิจิทัล
+          </p>
+          <div class="pt-1 text-xs text-sky-400 font-medium">
+            จัดทำโดย: ภคมน พรมดี
+          </div>
+        </div>
+
+        <!-- ลิงก์ด่วน 7 หน้า -->
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-3">โครงสร้างเว็บ 7 หน้า</h3>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+            <li><a href="#home" onclick="navigateTo('home', event)" class="hover:text-sky-400 transition-colors">1. หน้าแรก (Home)</a></li>
+            <li><a href="#law" onclick="navigateTo('law', event)" class="hover:text-sky-400 transition-colors">2. กฎหมายดิจิทัล</a></li>
+            <li><a href="#ethics" onclick="navigateTo('ethics', event)" class="hover:text-sky-400 transition-colors">3. จริยธรรมดิจิทัล</a></li>
+            <li><a href="#security" onclick="navigateTo('security', event)" class="hover:text-sky-400 transition-colors">4. ความปลอดภัยดิจิทัล</a></li>
+            <li><a href="#case-study" onclick="navigateTo('case-study', event)" class="hover:text-sky-400 transition-colors">5. กรณีศึกษา</a></li>
+            <li><a href="#quiz" onclick="navigateTo('quiz', event)" class="hover:text-sky-400 transition-colors">6. แบบทดสอบ</a></li>
+            <li class="sm:col-span-2"><a href="#references" onclick="navigateTo('references', event)" class="hover:text-sky-400 transition-colors">7. แหล่งอ้างอิงและผู้จัดทำ</a></li>
+          </ul>
+        </div>
+
+        <!-- หมายเหตุด้านจริยธรรมและการคุ้มครองข้อมูล -->
+        <div class="bg-slate-800/70 rounded-2xl p-4 border border-slate-700/80 space-y-2">
+          <h3 class="font-heading font-semibold text-white text-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            การคุ้มครองข้อมูลส่วนบุคคล
+          </h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            เนื้อหาในกรณีศึกษาและแบบทดสอบใช้ข้อมูลสมมติทั้งหมด ไม่มีการเก็บข้อมูลระบุตัวตนของผู้ใช้งาน เพื่อให้สอดคล้องตามหลักการคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <p>© 2026 Digital Footprint ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์ — ภคมน พรมดี</p>
+        <p>สร้างสรรค์สื่อประกอบและพัฒนาเพื่อการเรียนรู้</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       สคริปต์ควบคุมการทำงานของทั้ง 7 หน้า, Routing และระบบแบบทดสอบ
+       ===================================================================== -->
+  <script>
+    // รายการข้อมูลของทั้ง 7 หน้าบังคับตามใบงาน
+    const ROUTES = [
+      { id: 'home', title: '1. หน้าแรก (Home)', shortTitle: 'หน้าแรก' },
+      { id: 'law', title: '2. กฎหมายดิจิทัล (Digital Law)', shortTitle: 'กฎหมายดิจิทัล' },
+      { id: 'ethics', title: '3. จริยธรรมดิจิทัล (Digital Ethics)', shortTitle: 'จริยธรรมดิจิทัล' },
+      { id: 'security', title: '4. ความปลอดภัยดิจิทัล (Digital Security)', shortTitle: 'ความปลอดภัยดิจิทัล' },
+      { id: 'case-study', title: '5. กรณีศึกษา (Case Study)', shortTitle: 'กรณีศึกษา' },
+      { id: 'quiz', title: '6. แบบทดสอบ (Quiz)', shortTitle: 'แบบทดสอบ' },
+      { id: 'references', title: '7. แหล่งอ้างอิงและผู้จัดทำ (References)', shortTitle: 'แหล่งอ้างอิงและผู้จัดทำ' }
+    ];
+
+    // เก็บประวัติหน้าที่ผู้ใช้เข้าชมแล้ว
+    const visitedRoutes = new Set(['home']);
+
+    // ข้อมูลคำถามแบบทดสอบ 6 ข้อ (ครอบคลุมทั้ง 3 มิติ และมีคำถามจากสถานการณ์)
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        dimension: 'มิติด้านกฎหมายดิจิทัล',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        isScenario: false,
+        question: 'ข้อใดกล่าวถึงสิทธิของเจ้าของข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ในการจัดการร่องรอยดิจิทัลได้ถูกต้องที่สุด?',
+        options: [
+          'เจ้าของข้อมูลมีสิทธิขอให้ผู้ควบคุมข้อมูลลบหรือทำลายข้อมูลส่วนบุคคลของตน (Right to Erasure) เมื่อหมดความจำเป็นหรือถอนความยินยอม',
+          'เมื่อโพสต์ข้อมูลลงอินเทอร์เน็ตแล้ว ข้อมูลนั้นจะตกเป็นสาธารณสมบัติทันที เจ้าของข้อมูลไม่สามารถเรียกร้องให้ลบได้อีก',
+          'เว็บไซต์ทุกแห่งสามารถเก็บคุกกี้ติดตามพฤติกรรมผู้ใช้ได้โดยอัตโนมัติ ไม่จำเป็นต้องแจ้งหรือขอความยินยอม',
+          'กฎหมาย PDPA คุ้มครองเฉพาะข้อมูลทางการเงินของธนาคารเท่านั้น ไม่รวมถึงรูปภาพและบัญชีโซเชียลมีเดีย'
+        ],
+        correctIndex: 0,
+        explanation: 'ตามมาตรา 33 แห่ง พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) เจ้าของข้อมูลส่วนบุคคลมีสิทธิขอให้ผู้ควบคุมข้อมูลส่วนบุคคลดำเนินการลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวตนได้ (Right to be Forgotten) เมื่อข้อมูลหมดความจำเป็นหรือเมื่อเจ้าของข้อมูลถอนความยินยอม'
+      },
+      {
+        id: 2,
+        dimension: 'มิติด้านกฎหมายดิจิทัล (คำถามสถานการณ์)',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        isScenario: true,
+        question: 'สถานการณ์: "เอม" บันทึกภาพหน้าจอโพสต์เก่าของเพื่อนร่วมงานเมื่อ 5 ปีก่อน แล้วนำไปตัดต่อเพิ่มข้อความล้อเลียนเผยแพร่ในกลุ่มสาธารณะจนเพื่อนได้รับความอับอายและเสียชื่อเสียง การกระทำของเอมเสี่ยงผิดกฎหมายใดบ้าง?',
+        options: [
+          'ไม่ผิดกฎหมายใดเลย เพราะเป็นการนำข้อมูลที่เคยเผยแพร่บนอินเทอร์เน็ตมาใช้ต่อ',
+          'ผิดเฉพาะมารยาททางสังคมเท่านั้น ไม่มีบทลงโทษทางกฎหมาย',
+          'เสี่ยงละเมิดสิทธิส่วนบุคคลตาม PDPA และผิด พ.ร.บ. คอมพิวเตอร์ฯ มาตรา 16 ฐานเผยแพร่ภาพตัดต่อทำให้ผู้อื่นเสียชื่อเสียงหรืออับอาย',
+          'ผิดกฎหมายลิขสิทธิ์เพียงอย่างเดียว และสามารถยอมความได้ด้วยการลบโพสต์โดยไม่มีผลทางกฎหมายอื่น'
+        ],
+        correctIndex: 2,
+        explanation: 'การนำภาพและข้อมูลระบุตัวตนของผู้อื่นมาตัดต่อและเผยแพร่ต่อโดยไม่ได้รับความยินยอมจนเกิดความเสียหาย ละเมิดทั้งหลักการคุ้มครองข้อมูลส่วนบุคคลตาม PDPA และเข้าข่ายความผิดตาม พ.ร.บ. ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ฯ มาตรา 16 ซึ่งมีโทษทั้งจำคุกและปรับ'
+      },
+      {
+        id: 3,
+        dimension: 'มิติด้านจริยธรรมดิจิทัล',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        isScenario: false,
+        question: 'หลักปฏิบัติทางจริยธรรมดิจิทัลข้อใดที่ช่วยลดผลกระทบเชิงลบจากร่องรอยดิจิทัลทั้งต่อตนเองและผู้อื่นได้ดีที่สุด?',
+        options: [
+          'การสร้างบัญชีอวตารเพื่อแสดงความคิดเห็นวิพากษ์วิจารณ์ผู้อื่นอย่างรุนแรงโดยไม่ต้องรับผิดชอบ',
+          'การไตร่ตรองถึงผลกระทบ เคารพสิทธิความเป็นส่วนตัวและบริบทของผู้อื่นก่อนโพสต์ แชร์ หรือขุดคุ้ยข้อมูลในอดีต',
+          'การเปิดเผยข้อมูลส่วนตัวและที่อยู่ของผู้กระทำผิดเพื่อให้สังคมช่วยกันลงโทษทางออนไลน์ (Doxxing)',
+          'การแชร์ข่าวลือที่กำลังเป็นกระแสทันทีเพื่อเตือนภัยโดยไม่ต้องรอตรวจสอบข้อเท็จจริง'
+        ],
+        correctIndex: 1,
+        explanation: 'จริยธรรมดิจิทัลเน้นความรับผิดชอบต่อสังคม (Accountability) การไม่สร้างอันตราย (Non-maleficence) และการเคารพศักดิ์ศรีความเป็นมนุษย์ การไตร่ตรองก่อนโพสต์หรือแชร์ช่วยป้องกันการละเมิดความเป็นส่วนตัวและการกลั่นแกล้งทางไซเบอร์'
+      },
+      {
+        id: 4,
+        dimension: 'มิติด้านจริยธรรมดิจิทัล (คำถามสถานการณ์)',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        isScenario: true,
+        question: 'สถานการณ์: คุณพบโพสต์เก่าของเพื่อนที่เคยแสดงความคิดเห็นไม่เหมาะสมเมื่อหลายปีก่อน แต่ปัจจุบันเพื่อนได้ปรับปรุงตัวและลบโพสต์นั้นไปแล้ว หากมีคนแคปภาพเดิมมาชวนให้คุณแชร์ต่อเพื่อประจาน คุณควรตัดสินใจอย่างไรตามหลักจริยธรรม?',
+        options: [
+          'แชร์ต่อทันทีเพื่อให้คนในสังคมได้รับรู้พฤติกรรมในอดีตของเพื่อน',
+          'ส่งภาพนั้นให้หัวหน้างานของเพื่อนดูเพื่อกดดันให้เพื่อนลาออก',
+          'ปฏิเสธการแชร์ต่อ เตือนสติผู้ที่นำมาเผยแพร่ให้คำนึงถึงสิทธิความเป็นส่วนตัวและโอกาสในการปรับปรุงตัวของผู้อื่น',
+          'นำภาพไปโพสต์ซ้ำในบัญชีส่วนตัวโดยปิดบังชื่อย่อเพียงตัวเดียว'
+        ],
+        correctIndex: 2,
+        explanation: 'การปฏิเสธการแชร์ต่อเพื่อประจาน (Cancel Culture / Doxxing) เป็นการเคารพสิทธิความเป็นส่วนตัวและให้โอกาสบุคคลที่ปรับปรุงตัวแล้ว ไม่ซ้ำเติมความเสียหายทางจิตใจและชื่อเสียงโดยไม่จำเป็น'
+      },
+      {
+        id: 5,
+        dimension: 'มิติด้านความปลอดภัยดิจิทัล',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        isScenario: false,
+        question: 'ข้อใดเป็นความแตกต่างระหว่าง Active Digital Footprint และ Passive Digital Footprint ที่ถูกต้อง?',
+        options: [
+          'Active คือร่องรอยที่เกิดจากเว็บไซต์แอบเก็บคุกกี้ ส่วน Passive คือร่องรอยจากการโพสต์รูปภาพ',
+          'Active คือร่องรอยที่เราตั้งใจสร้างและเผยแพร่เอง เช่น การโพสต์รูปและคอมเมนต์ ส่วน Passive คือร่องรอยที่ถูกเก็บโดยอัตโนมัติ เช่น IP Address และประวัติการเข้าชม',
+          'Active เกิดขึ้นเฉพาะบนคอมพิวเตอร์ ส่วน Passive เกิดขึ้นเฉพาะบนสมาร์ตโฟน',
+          'Active ไม่สามารถลบออกได้ ส่วน Passive สามารถลบออกได้ทั้งหมดด้วยตนเองทันที'
+        ],
+        correctIndex: 1,
+        explanation: 'Active Digital Footprint คือข้อมูลที่ผู้ใช้ตั้งใจแบ่งปันด้วยตนเอง (เช่น โพสต์ข้อความ รูปภาพ รีวิว) ส่วน Passive Digital Footprint คือข้อมูลที่ระบบบันทึกเบื้องหลังโดยผู้ใช้ไม่ได้กรอกโดยตรง (เช่น Cookies, IP Address, พิกัด GPS, ประวัติการค้นหา)'
+      },
+      {
+        id: 6,
+        dimension: 'มิติด้านความปลอดภัยดิจิทัล (คำถามสถานการณ์)',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        isScenario: true,
+        question: 'สถานการณ์: "ต้น" พบว่าบัญชีโซเชียลมีเดียของตนถูกแฮกเกอร์เข้าสู่ระบบและนำภาพส่วนตัวไปโพสต์แอบอ้างหลอกยืมเงินเพื่อน ลำดับการรับมือเบื้องต้นข้อใดเหมาะสมและเร่งด่วนที่สุด?',
+        options: [
+          'รอให้แฮกเกอร์หยุดโพสต์ไปเอง แล้วค่อยสมัครบัญชีใหม่ในสัปดาห์หน้า',
+          'รีบเปลี่ยนรหัสผ่าน กดออกจากระบบทุกอุปกรณ์ เปิดใช้ 2FA จากนั้นเก็บภาพหน้าจอหลักฐาน แจ้งเตือนเพื่อน และแจ้งความ/รายงานแพลตฟอร์ม',
+          'โอนเงินให้แฮกเกอร์ตามที่เรียกร้องเพื่อขอรหัสผ่านบัญชีคืน',
+          'ลบแอปพลิเคชันโซเชียลมีเดียออกจากโทรศัพท์มือถือทันทีโดยไม่เปลี่ยนรหัสผ่าน'
+        ],
+        correctIndex: 1,
+        explanation: 'ลำดับการรับมือเหตุละเมิดความปลอดภัยที่ถูกต้องคือ 1) ระงับเหตุทันที (เปลี่ยนรหัสผ่าน + Log out all sessions + เปิด 2FA) 2) เก็บหลักฐาน (Screenshot/URL) 3) แจ้งเตือนผู้เกี่ยวข้องเพื่อป้องกันความเสียหายขยายวงกว้าง และรายงานแพลตฟอร์ม/เจ้าหน้าที่ตำรวจ'
+      }
+    ];
+
+    // สถานะคำตอบของผู้ใช้ในหน้าแบบทดสอบ
+    let userQuizAnswers = {};
+    let isQuizSubmitted = false;
+
+    // สถานะสำหรับกิจกรรมโต้ตอบในหน้าแรก (Quick Self-Check) และหน้ากรณีศึกษา
+    let quickCheckSelected = new Set();
+    let selectedCaseSimulation = null;
+
+    // ฟังก์ชันช่วยเหลือสำหรับสร้างปุ่มเปลี่ยนหน้าก่อนหน้า / ถัดไป ท้ายแต่ละหน้า
+    function renderPageNavigationFooter(currentId) {
+      const idx = ROUTES.findIndex(r => r.id === currentId);
+      const prev = idx > 0 ? ROUTES[idx - 1] : null;
+      const next = idx < ROUTES.length - 1 ? ROUTES[idx + 1] : null;
+
+      return `
+        <div class="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          ${prev ? `
+            <a href="#${prev.id}" onclick="navigateTo('${prev.id}', event)" class="inline-flex items-center justify-center sm:justify-start gap-2.5 px-5 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-sky-400 hover:text-sky-700 font-heading font-medium text-sm shadow-sm transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <span>ก่อนหน้า: ${prev.title}</span>
+            </a>
+          ` : `<div></div>`}
+          ${next ? `
+            <a href="#${next.id}" onclick="navigateTo('${next.id}', event)" class="inline-flex items-center justify-center sm:justify-end gap-2.5 px-5 py-3.5 rounded-2xl bg-sky-600 text-white hover:bg-sky-700 font-heading font-medium text-sm shadow-md transition-all">
+              <span>ถัดไป: ${next.title}</span>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </a>
+          ` : `
+            <a href="#home" onclick="navigateTo('home', event)" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-slate-800 text-white hover:bg-slate-900 font-heading font-medium text-sm shadow-md transition-all">
+              <span>กลับสู่หน้าแรก (Home)</span>
+            </a>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // เทมเพลตเนื้อหาทั้ง 7 หน้า (ตรงตามองค์ประกอบใบงานทุกประการ)
+    // =========================================================================
+
+    // หน้า 1: หน้าแรก (Home)
+    function getHomeView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- Hero Section: ชื่อเว็บ ประเด็นหลัก กลุ่มเป้าหมาย และปุ่มเข้าสู่บทเรียน/กรณีศึกษา -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+            <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs sm:text-sm font-medium">
+                  <span>สื่อเผยแพร่ความรู้ดิจิทัล • รู้เท่าทันร่องรอยออนไลน์</span>
+                </div>
+
+                <h1 class="font-heading text-2xl sm:text-4xl lg:text-[2.6rem] font-bold leading-tight tracking-tight">
+                  Digital Footprint <br class="hidden sm:inline" />
+                  <span class="text-sky-400">ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์</span>
+                </h1>
+
+                <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+                  ทุกการคลิก การกดถูกใจ การโพสต์ภาพ หรือแม้แต่การเข้าชมเว็บไซต์ ล้วนสร้าง <strong class="text-white font-semibold">"ร่องรอยดิจิทัล (Digital Footprint)"</strong> ที่บันทึกตัวตนและพฤติกรรมของเราไว้บนโลกอินเทอร์เน็ตอย่างถาวร เรียนรู้วิธีจัดการอย่างรู้เท่าทันทั้งในมิติของกฎหมาย จริยธรรม และความปลอดภัย
+                </p>
+
+                <!-- ปุ่มเข้าสู่บทเรียนและกรณีศึกษา -->
+                <div class="pt-2 flex flex-wrap items-center gap-3.5">
+                  <a href="#law" onclick="navigateTo('law', event)" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-heading font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    <span>เข้าสู่บทเรียน (เริ่มจากกฎหมายดิจิทัล)</span>
+                  </a>
+                  <a href="#case-study" onclick="navigateTo('case-study', event)" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-sm sm:text-base backdrop-blur-sm transition-all">
+                    <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    <span>ศึกษากรณีศึกษาจำลอง</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- ภาพประกอบอินโฟกราฟิกพร้อมคำอธิบายที่มีสาระ -->
+              <div class="lg:col-span-5">
+                <figure class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 shadow-inner">
+                  <svg viewBox="0 0 420 260" class="w-full h-auto rounded-xl bg-slate-950" role="img" aria-label="แผนภาพเปรียบเทียบร่องรอยดิจิทัลเชิงรุกและเชิงรับ">
+                    <!-- พื้นหลังตารางเครือข่าย -->
+                    <defs>
+                      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="1"/>
+                      </pattern>
+                    </defs>
+                    <rect width="420" height="260" fill="url(#grid)" />
+
+                    <!-- วงกลมตรงกลาง: ผู้ใช้งานออนไลน์ -->
+                    <circle cx="210" cy="130" r="44" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2.5"/>
+                    <circle cx="210" cy="118" r="13" fill="#38bdf8"/>
+                    <path d="M 188 150 C 188 136, 232 136, 232 150" fill="#38bdf8"/>
+                    <text x="210" y="168" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="Prompt, sans-serif" font-weight="600">ผู้ใช้งานออนไลน์</text>
+
+                    <!-- ฝั่งซ้าย: Active Footprint -->
+                    <rect x="16" y="34" width="134" height="192" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="83" y="58" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="Prompt, sans-serif" font-weight="700">Active Footprint</text>
+                    <text x="83" y="75" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="Sarabun, sans-serif">(ร่องรอยที่ตั้งใจสร้าง)</text>
+                    <rect x="28" y="90" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="83" y="108" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">โพสต์รูปภาพ / วิดีโอ</text>
+                    <rect x="28" y="126" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="83" y="144" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">คอมเมนต์ / แชร์โพสต์</text>
+                    <rect x="28" y="162" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="83" y="180" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">กรอกแบบฟอร์มออนไลน์</text>
+
+                    <!-- เส้นเชื่อมซ้าย -->
+                    <line x1="150" y1="130" x2="166" y2="130" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,3"/>
+
+                    <!-- ฝั่งขวา: Passive Footprint -->
+                    <rect x="270" y="34" width="134" height="192" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="337" y="58" text-anchor="middle" fill="#fbbf24" font-size="12" font-family="Prompt, sans-serif" font-weight="700">Passive Footprint</text>
+                    <text x="337" y="75" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="Sarabun, sans-serif">(ร่องรอยที่ถูกเก็บเบื้องหลัง)</text>
+                    <rect x="282" y="90" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="337" y="108" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">Cookies &amp; ประวัติค้นหา</text>
+                    <rect x="282" y="126" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="337" y="144" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">IP Address / อุปกรณ์</text>
+                    <rect x="282" y="162" width="110" height="28" rx="6" fill="#1e293b"/>
+                    <text x="337" y="180" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="Sarabun, sans-serif">พิกัดตำแหน่ง GPS</text>
+
+                    <!-- เส้นเชื่อมขวา -->
+                    <line x1="254" y1="130" x2="270" y2="130" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,3"/>
+                  </svg>
+                  <figcaption class="mt-3 text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-sky-300">คำอธิบายภาพ:</strong> แผนภาพแสดงองค์ประกอบของ Digital Footprint 2 ประเภท ได้แก่ <em>Active Footprint</em> (ข้อมูลที่ผู้ใช้เปิดเผยโดยตรง) และ <em>Passive Footprint</em> (ข้อมูลที่ระบบและเว็บไซต์บันทึกอัตโนมัติเบื้องหลัง)
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- กลุ่มเป้าหมาย และ การนำความรู้ไปใช้ประโยชน์ -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- กล่องระบุกลุ่มเป้าหมาย -->
+            <div class="interactive-card bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <h2 class="font-heading text-xl font-bold text-slate-900">กลุ่มเป้าหมายของเว็บไซต์ (Target Audience)</h2>
+              <p class="text-slate-600 leading-relaxed">
+                <strong>นักเรียน นักศึกษา (ช่วงอายุ 15–25 ปี) และผู้ใช้งานสื่อสังคมออนไลน์ทั่วไป</strong> ที่มีการสร้างและแบ่งปันข้อมูลบนแพลตฟอร์มดิจิทัลเป็นประจำ รวมถึงผู้ที่กำลังเตรียมตัวสมัครเรียนต่อหรือสมัครงาน ซึ่งร่องรอยดิจิทัลอาจส่งผลต่อภาพลักษณ์ โอกาสในอนาคต และความปลอดภัยของข้อมูลส่วนบุคคล
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">นักเรียน / นักศึกษา</span>
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">ผู้ใช้งานโซเชียลมีเดีย</span>
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">ผู้เตรียมตัวสมัครงาน</span>
+              </div>
+            </div>
+
+            <!-- กล่องอธิบายว่าผู้อ่านจะนำความรู้ไปใช้อย่างไร -->
+            <div class="interactive-card bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
+              <h2 class="font-heading text-xl font-bold text-slate-900">ผู้อ่านจะนำความรู้นี้ไปใช้อย่างไร?</h2>
+              <ul class="space-y-2.5 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                  <span><strong>รักษาสิทธิทางกฎหมาย:</strong> เข้าใจสิทธิของเจ้าของข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) เพื่อขอลบหรือระงับข้อมูลที่กระทบสิทธิ</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                  <span><strong>ตัดสินใจอย่างมีจริยธรรม:</strong> ไตร่ตรองผลกระทบก่อนโพสต์ แชร์ หรือขุดคุ้ยข้อมูลของผู้อื่นบนโลกออนไลน์</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                  <span><strong>ป้องกันและรับมือภัยไซเบอร์:</strong> ตั้งค่าความเป็นส่วนตัว ควบคุมคุกกี้ และแก้ไขสถานการณ์ได้ถูกขั้นตอนเมื่อเกิดเหตุข้อมูลรั่วไหล</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- กิจกรรมโต้ตอบ: สำรวจความเสี่ยงร่องรอยดิจิทัลของคุณ (Digital Footprint Quick Check) -->
+          <section class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 rounded-3xl p-6 sm:p-8 border border-sky-200/80 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-heading font-bold mb-1.5">กิจกรรมสำรวจตนเอง (Interactive Self-Check)</span>
+                <h2 class="font-heading text-xl font-bold text-slate-900">เช็กพฤติกรรมร่องรอยดิจิทัลของคุณใน 30 วินาที</h2>
+                <p class="text-sm text-slate-600 mt-0.5">ลองติ๊กเลือกพฤติกรรมที่คุณเคยทำหรือกำลังทำอยู่ เพื่อดูระดับความเสี่ยงและคำแนะนำเบื้องต้น</p>
+              </div>
+              <button type="button" onclick="resetQuickCheck()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-sky-400 text-xs font-heading font-semibold text-slate-600 hover:text-sky-700 transition-colors">
+                ล้างตัวเลือก
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${[
+                { id: 'c1', text: 'ตั้งค่าบัญชีโซเชียลมีเดียเป็นสาธารณะ (Public) โดยไม่จำกัดผู้เข้าชม' },
+                { id: 'c2', text: 'เคยโพสต์ภาพบัตร ตั๋วเดินทาง ป้ายทะเบียนรถ หรือเช็กอินพิกัดแบบเรียลไทม์' },
+                { id: 'c3', text: 'กดปุ่ม "ยอมรับคุกกี้ทั้งหมด (Accept All)" บนเว็บไซต์ต่างๆ โดยไม่อ่านรายละเอียด' },
+                { id: 'c4', text: 'ใช้รหัสผ่านเดียวกันในหลายบัญชี และยังไม่เคยเปิดใช้งาน 2FA' }
+              ].map(item => {
+                const checked = quickCheckSelected.has(item.id);
+                return `
+                  <label onclick="toggleQuickCheckItem('${item.id}')" class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${checked ? 'bg-amber-50/90 border-amber-400 text-slate-900 shadow-2xs' : 'bg-white border-slate-200 hover:border-sky-300 text-slate-700'}">
+                    <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${checked ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-300 bg-white'}">
+                      ${checked ? '✓' : ''}
+                    </span>
+                    <span class="text-sm font-medium leading-relaxed">${item.text}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+
+            <div id="quick-check-feedback" class="rounded-2xl p-4 border ${
+              quickCheckSelected.size === 0 ? 'bg-white border-slate-200 text-slate-600' :
+              quickCheckSelected.size <= 2 ? 'bg-amber-50 border-amber-300 text-amber-950' :
+              'bg-rose-50 border-rose-300 text-rose-950'
+            }">
+              ${quickCheckSelected.size === 0
+                ? '<p class="text-sm"><strong>คำแนะนำ:</strong> ลองเลือกข้อที่ตรงกับพฤติกรรมของคุณด้านบน ระบบจะประเมินระดับความเสี่ยงของร่องรอยดิจิทัลให้ทันที</p>'
+                : quickCheckSelected.size <= 2
+                ? `<p class="text-sm"><strong>ระดับความเสี่ยงปานกลาง (เลือก ${quickCheckSelected.size}/4 ข้อ):</strong> คุณเริ่มมีร่องรอยดิจิทัลที่อาจถูกติดตามหรือนำไปใช้ต่อได้ แนะนำให้อ่าน <strong>หน้าที่ 4 (ความปลอดภัยดิจิทัล)</strong> เพื่อปรับตั้งค่าความเป็นส่วนตัวให้รัดกุมยิ่งขึ้น</p>`
+                : `<p class="text-sm"><strong>ระดับความเสี่ยงสูง (เลือก ${quickCheckSelected.size}/4 ข้อ):</strong> ร่องรอยดิจิทัลของคุณเปิดกว้างต่อการถูกสวมรอยตัวตนและติดตามพฤติกรรม ควรรีบศึกษา <strong>หน้าที่ 2 (PDPA)</strong> และ <strong>หน้าที่ 4 (ความปลอดภัยดิจิทัล)</strong> เพื่อลดความเสี่ยงทันที</p>`
+              }
+            </div>
+          </section>
+
+          <!-- ทางลัดเข้าสู่บทเรียนทั้ง 3 มิติและแบบทดสอบ -->
+          <section class="space-y-4">
+            <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">สำรวจเนื้อหาครบทั้ง 3 มิติ และกิจกรรมทดสอบความเข้าใจ</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <a href="#law" onclick="navigateTo('law', event)" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">หน้าที่ 2 • กฎหมาย</span>
+                  <h3 class="font-heading font-bold text-slate-900 group-hover:text-indigo-700">กฎหมายดิจิทัล (PDPA)</h3>
+                  <p class="text-sm text-slate-600">สรุปหลักการและสิทธิขอให้ลบข้อมูลส่วนบุคคล พร้อมตัวอย่างการใช้จริง</p>
+                </div>
+                <span class="mt-4 text-xs font-heading font-semibold text-indigo-600 flex items-center gap-1">อ่านบทเรียน →</span>
+              </a>
+
+              <a href="#ethics" onclick="navigateTo('ethics', event)" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-heading font-semibold">หน้าที่ 3 • จริยธรรม</span>
+                  <h3 class="font-heading font-bold text-slate-900 group-hover:text-amber-700">จริยธรรมดิจิทัล</h3>
+                  <p class="text-sm text-slate-600">วิเคราะห์ประเด็นการขุดคุ้ยอดีตดิจิทัลและเปรียบเทียบทางเลือกอย่างมีเหตุผล</p>
+                </div>
+                <span class="mt-4 text-xs font-heading font-semibold text-amber-600 flex items-center gap-1">อ่านบทเรียน →</span>
+              </a>
+
+              <a href="#security" onclick="navigateTo('security', event)" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-heading font-semibold">หน้าที่ 4 • ความปลอดภัย</span>
+                  <h3 class="font-heading font-bold text-slate-900 group-hover:text-emerald-700">ความปลอดภัยดิจิทัล</h3>
+                  <p class="text-sm text-slate-600">ความเสี่ยง 3 ข้อ มาตรการป้องกัน และลำดับรับมือเมื่อข้อมูลรั่วไหล</p>
+                </div>
+                <span class="mt-4 text-xs font-heading font-semibold text-emerald-600 flex items-center gap-1">อ่านบทเรียน →</span>
+              </a>
+
+              <a href="#quiz" onclick="navigateTo('quiz', event)" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-sky-400 hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-heading font-semibold">หน้าที่ 6 • ประเมินผล</span>
+                  <h3 class="font-heading font-bold text-slate-900 group-hover:text-sky-700">แบบทดสอบ 6 ข้อ</h3>
+                  <p class="text-sm text-slate-600">ทดสอบความเข้าใจครบทั้ง 3 มิติ พร้อมตรวจคะแนนและคำอธิบายเฉลยรายข้อ</p>
+                </div>
+                <span class="mt-4 text-xs font-heading font-semibold text-sky-600 flex items-center gap-1">เริ่มทำแบบทดสอบ →</span>
+              </a>
+            </div>
+          </section>
+
+          ${renderPageNavigationFooter('home')}
+        </div>
+      `;
+    }
+
+    // หน้า 2: กฎหมายดิจิทัล (Digital Law)
+    function getLawView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-heading font-medium mb-3">
+              หน้าที่ 2 • กฎหมายดิจิทัล (Digital Law)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">กฎหมายไทยที่เกี่ยวข้องกับ Digital Footprint</h1>
+            <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+              ร่องรอยดิจิทัลจำนวนมากจัดเป็น "ข้อมูลส่วนบุคคล" ที่สามารถระบุตัวตนของบุคคลได้ ไม่ว่าทางตรงหรือทางอ้อม จึงได้รับความคุ้มครองตามกฎหมายไทยอย่างชัดเจน
+            </p>
+          </div>
+
+          <!-- สรุปกฎหมายไทยที่เกี่ยวข้องหลัก: PDPA พ.ศ. 2562 -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div>
+                <span class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600">กฎหมายหลักที่นำมาสรุป</span>
+                <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)
+                </h2>
+              </div>
+              <a href="https://www.ratchakitcha.soc.go.th/DATA/PDF/2562/A/069/T_0052.PDF" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-heading font-semibold text-xs sm:text-sm transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                <span>อ่านต้นฉบับกฎหมาย (ราชกิจจานุเบกษา PDF)</span>
+              </a>
+            </div>
+
+            <p class="text-slate-700 leading-relaxed">
+              <strong>สาระสำคัญโดยสรุป:</strong> พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (Personal Data Protection Act: PDPA) บัญญัติขึ้นเพื่อคุ้มครองสิทธิในข้อมูลส่วนบุคคลของประชาชน ไม่ให้ผู้ควบคุมข้อมูล (เช่น เว็บไซต์ แอปพลิเคชัน ร้านค้าออนไลน์ หรือบุคคลทั่วไป) เก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลส่วนบุคคล (รวมถึงร่องรอยดิจิทัลอย่าง IP Address, Cookies, ภาพถ่าย, พฤติกรรมการใช้งาน) โดยปราศจากฐานทางกฎหมายหรือความยินยอมจากเจ้าของข้อมูล
+            </p>
+
+            <!-- บทบัญญัติและหลักการสำคัญที่ใช้ -->
+            <div class="space-y-3">
+              <h3 class="font-heading text-lg font-bold text-slate-900">บทบัญญัติและหลักการสำคัญที่เกี่ยวข้องกับ Digital Footprint</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">มาตรา 19 • หลักการขอความยินยอม (Consent)</span>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    การเก็บข้อมูลร่องรอยดิจิทัล (เช่น คุกกี้เพื่อการโฆษณา) ต้องขอความยินยอมอย่างชัดแจ้ง แยกส่วนออกจากข้อความอื่น มีวัตถุประสงค์ชัดเจน และเจ้าของข้อมูลต้องสามารถถอนความยินยอมได้ง่ายเทียบเท่าตอนให้ความยินยอม
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">มาตรา 27 • ห้ามเปิดเผยโดยมิชอบ</span>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ห้ามมิให้ผู้ควบคุมข้อมูลส่วนบุคคลใช้หรือเปิดเผยข้อมูลส่วนบุคคลโดยไม่ได้รับความยินยอมจากเจ้าของข้อมูล เว้นแต่เป็นไปตามข้อยกเว้นที่กฎหมายกำหนด
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">มาตรา 30 &amp; 33 • สิทธิเข้าถึงและสิทธิขอให้ลบ (Right to Erasure)</span>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    เจ้าของข้อมูลมีสิทธิขอเข้าถึงและขอรับสำเนาข้อมูลของตน (มาตรา 30) และมีสิทธิขอให้ลบ ทำลาย หรือทำให้ข้อมูลเป็นข้อมูลที่ไม่สามารถระบุตัวตนได้ (มาตรา 33 หรือ "สิทธิที่จะถูกลืม") เมื่อหมดความจำเป็นหรือมีการเก็บข้อมูลโดยไม่ชอบด้วยกฎหมาย
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-200 text-slate-800 text-xs font-heading font-bold">กฎหมายประกอบ: พ.ร.บ. คอมพิวเตอร์ฯ มาตรา 16</span>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ผู้ใดนำเข้าสู่ระบบคอมพิวเตอร์ที่ประชาชนทั่วไปอาจเข้าถึงได้ซึ่งข้อมูลคอมพิวเตอร์ที่ปรากฏเป็นภาพของผู้อื่น และภาพนั้นเป็นภาพที่เกิดจากการสร้างขึ้น ตัดต่อ เติม หรือดัดแปลง อันน่าจะทำให้ผู้อื่นเสียชื่อเสียง ถูกดูหมิ่น ถูกเกลียดชัง หรือได้รับความอับอาย ต้องระวางโทษจำคุกไม่เกิน 3 ปี และปรับไม่เกิน 200,000 บาท
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ภาพประกอบอินโฟกราฟิกกฎหมาย + คำอธิบายที่มีสาระ -->
+            <figure class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6">
+              <svg viewBox="0 0 680 180" class="w-full h-auto rounded-xl bg-white border border-slate-100" role="img" aria-label="แผนภาพสิทธิของเจ้าของข้อมูลส่วนบุคคลตาม PDPA">
+                <rect x="20" y="25" width="140" height="130" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+                <text x="90" y="62" text-anchor="middle" fill="#312e81" font-size="13" font-family="Prompt, sans-serif" font-weight="700">1. สิทธิได้รับแจ้ง</text>
+                <text x="90" y="85" text-anchor="middle" fill="#4338ca" font-size="11" font-family="Sarabun, sans-serif">Privacy Notice</text>
+                <text x="90" y="108" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">รู้ว่าเก็บข้อมูลอะไร</text>
+                <text x="90" y="124" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">และนำไปใช้เพื่ออะไร</text>
+
+                <path d="M 164 90 L 184 90" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+                <rect x="188" y="25" width="140" height="130" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+                <text x="258" y="62" text-anchor="middle" fill="#312e81" font-size="13" font-family="Prompt, sans-serif" font-weight="700">2. สิทธิถอนความยินยอม</text>
+                <text x="258" y="85" text-anchor="middle" fill="#4338ca" font-size="11" font-family="Sarabun, sans-serif">Withdraw Consent</text>
+                <text x="258" y="108" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">ยกเลิกการเก็บคุกกี้</text>
+                <text x="258" y="124" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">หรือการติดตามได้ทุกเมื่อ</text>
+
+                <path d="M 332 90 L 352 90" stroke="#94a3b8" stroke-width="2"/>
+
+                <rect x="356" y="25" width="140" height="130" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+                <text x="426" y="62" text-anchor="middle" fill="#312e81" font-size="13" font-family="Prompt, sans-serif" font-weight="700">3. สิทธิขอให้ลบข้อมูล</text>
+                <text x="426" y="85" text-anchor="middle" fill="#4338ca" font-size="11" font-family="Sarabun, sans-serif">Right to Erasure (ม.33)</text>
+                <text x="426" y="108" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">สั่งลบหรือทำลายข้อมูล</text>
+                <text x="426" y="124" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">ที่หมดความจำเป็นแล้ว</text>
+
+                <path d="M 500 90 L 520 90" stroke="#94a3b8" stroke-width="2"/>
+
+                <rect x="524" y="25" width="136" height="130" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                <text x="592" y="62" text-anchor="middle" fill="#065f46" font-size="13" font-family="Prompt, sans-serif" font-weight="700">4. สิทธิร้องเรียน</text>
+                <text x="592" y="85" text-anchor="middle" fill="#047857" font-size="11" font-family="Sarabun, sans-serif">ต่อ สคส. (PDPC)</text>
+                <text x="592" y="108" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">หากผู้ควบคุมข้อมูลฝ่าฝืน</text>
+                <text x="592" y="124" text-anchor="middle" fill="#475569" font-size="10.5" font-family="Sarabun, sans-serif">หรือไม่ยอมลบข้อมูลให้</text>
+              </svg>
+              <figcaption class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">คำอธิบายภาพ:</strong> แผนภาพแสดงลำดับการใช้สิทธิของเจ้าของข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) เพื่อควบคุมและลบร่องรอยดิจิทัลของตนเองบนแพลตฟอร์มออนไลน์
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- ตัวอย่างการนำไปใช้ 1 ตัวอย่าง -->
+          <section class="bg-indigo-50/80 border border-indigo-200 rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold">ตัวอย่าง</div>
+              <h2 class="font-heading text-lg sm:text-xl font-bold text-indigo-950">ตัวอย่างการนำกฎหมาย PDPA ไปใช้จัดการร่องรอยดิจิทัลจริง</h2>
+            </div>
+            <p class="text-slate-800 leading-relaxed">
+              <strong>สถานการณ์ตัวอย่าง:</strong> "นางสาวบี" (นามสมมติ) เคยสมัครสมาชิกเว็บไซต์เว็บบอร์ดสาธารณะแห่งหนึ่งเมื่อ 3 ปีก่อน และเคยโพสต์ชื่อ-นามสกุล เบอร์โทรศัพท์ รวมถึงรูปถ่ายส่วนตัวไว้ในกระทู้ ปัจจุบันเมื่อค้นหาชื่อของนางสาวบีใน Search Engine ข้อมูลดังกล่าวยังคงปรากฏอยู่และมีผู้ไม่หวังดีนำเบอร์โทรศัพท์ไปใช้ก่อกวน
+            </p>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-indigo-100 space-y-2">
+              <p class="text-sm font-heading font-bold text-indigo-800">แนวทางการนำกฎหมายไปใช้:</p>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                นางสาวบีสามารถใช้ <strong>สิทธิขอให้ลบหรือทำลายข้อมูล (Right to Erasure) ตาม PDPA มาตรา 33</strong> ส่งคำร้องไปยังผู้ดูแลเว็บไซต์ (Data Controller) เพื่อขอให้ลบกระทู้และข้อมูลส่วนบุคคลออกจากฐานข้อมูล พร้อมแจ้งขอให้ Search Engine ลบแคชหน้าเว็บที่ล้าสมัย หากผู้ดูแลเว็บไซต์เพิกเฉยโดยไม่มีเหตุอันควรตามกฎหมาย นางสาวบีสามารถรวบรวมหลักฐานยื่นเรื่องร้องเรียนต่อคณะกรรมการผู้เชี่ยวชาญ สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส. / PDPC) ได้ทันที
+              </p>
+            </div>
+            <div class="pt-1 flex flex-wrap gap-3 text-xs">
+              <a href="https://www.pdpc.or.th/" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline hover:text-indigo-900 font-medium">
+                เว็บไซต์สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (PDPC) ↗
+              </a>
+              <span class="text-slate-400">|</span>
+              <a href="https://www.ratchakitcha.soc.go.th/DATA/PDF/2560/A/010/24.PDF" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline hover:text-indigo-900 font-medium">
+                ต้นฉบับ พ.ร.บ. คอมพิวเตอร์ (ฉบับที่ 2) พ.ศ. 2560 (ราชกิจจานุเบกษา) ↗
+              </a>
+            </div>
+          </section>
+
+          ${renderPageNavigationFooter('law')}
+        </div>
+      `;
+    }
+
+    // หน้า 3: จริยธรรมดิจิทัล (Digital Ethics)
+    function getEthicsView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-amber-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-heading font-medium mb-3">
+              หน้าที่ 3 • จริยธรรมดิจิทัล (Digital Ethics)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">จริยธรรมในการจัดการและปฏิบัติต่อร่องรอยดิจิทัล</h1>
+            <p class="mt-2 text-slate-200 text-sm sm:text-base max-w-3xl leading-relaxed">
+              แม้ข้อมูลบางอย่างจะเปิดเป็นสาธารณะและอาจไม่ผิดกฎหมายโดยตรง แต่การนำร่องรอยดิจิทัลของผู้อื่นมาใช้หรือเผยแพร่ซ้ำ ต้องอาศัยกรอบจริยธรรมและความรับผิดชอบต่อสังคม
+            </p>
+          </div>
+
+          <!-- อธิบายประเด็นจริยธรรม + ผู้ได้รับผลกระทบ -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="space-y-3">
+              <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-heading font-bold">ประเด็นจริยธรรมหลัก</span>
+              <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">
+                การขุดคุ้ยอดีตดิจิทัล (Digital Digging) และการเปิดเผยข้อมูลส่วนบุคคลเพื่อประจาน (Doxxing &amp; Public Shaming)
+              </h2>
+              <p class="text-slate-700 leading-relaxed">
+                ในยุคสื่อสังคมออนไลน์ โพสต์ ข้อความ หรือรูปภาพที่บุคคลเคยบันทึกไว้ในอดีต (เช่น ช่วงวัยเยาว์ที่ยังขาดวุฒิภาวะ) มักถูกขุดคุ้ยและนำมาเผยแพร่ซ้ำในปัจจุบันโดยตัดขาดจากบริบทเดิม เพื่อวิพากษ์วิจารณ์อย่างรุนแรงหรือเปิดเผยข้อมูลส่วนตัว (เช่น ที่อยู่ สถานศึกษา ที่ทำงาน) ให้สังคมรุมประณาม พฤติกรรมดังกล่าวก่อให้เกิดความขัดแย้งทางจริยธรรมระหว่าง <strong>"เสรีภาพในการแสดงออกและการตรวจสอบทางสังคม"</strong> กับ <strong>"สิทธิความเป็นส่วนตัว ศักดิ์ศรีความเป็นมนุษย์ และโอกาสในการแก้ไขปรับปรุงตัว"</strong>
+              </p>
+            </div>
+
+            <!-- ระบุผู้ได้รับผลกระทบ -->
+            <div class="space-y-3">
+              <h3 class="font-heading text-lg font-bold text-slate-900">กลุ่มผู้ได้รับผลกระทบจากประเด็นจริยธรรมนี้</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+                  <div class="font-heading font-bold text-amber-950 text-sm">1. เจ้าของร่องรอยดิจิทัล</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">ได้รับบาดแผลทางจิตใจ ความเครียด ถูกตัดสินจากอดีตจนสูญเสียโอกาสทางการศึกษาและการทำงาน</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+                  <div class="font-heading font-bold text-amber-950 text-sm">2. ครอบครัวและคนใกล้ชิด</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">พลอยได้รับผลกระทบจากการถูกคุกคามทางไซเบอร์ (Cyberbullying) หรือถูกเปิดเผยข้อมูลส่วนตัวไปด้วย</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+                  <div class="font-heading font-bold text-amber-950 text-sm">3. ผู้แชร์และผู้ร่วมวิจารณ์</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">สร้างร่องรอยดิจิทัลเชิงลบให้ตนเอง และอาจลุกลามเป็นการละเมิดกฎหมายหมิ่นประมาทหรือ PDPA</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+                  <div class="font-heading font-bold text-amber-950 text-sm">4. สังคมออนไลน์โดยรวม</div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">เกิดวัฒนธรรมความเกลียดชัง การตัดสินคนอย่างฉาบฉวย และขาดพื้นที่ปลอดภัยในการเรียนรู้</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ภาพประกอบอินโฟกราฟิกจริยธรรม + คำอธิบายที่มีสาระ -->
+            <figure class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6">
+              <svg viewBox="0 0 680 175" class="w-full h-auto rounded-xl bg-white border border-slate-100" role="img" aria-label="แผนภาพเปรียบเทียบผลกระทบทางจริยธรรมดิจิทัล">
+                <rect x="24" y="22" width="290" height="130" rx="14" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                <text x="169" y="48" text-anchor="middle" fill="#9f1239" font-size="13" font-family="Prompt, sans-serif" font-weight="700">ขาดจริยธรรมดิจิทัล (Doxxing / Digging)</text>
+                <text x="169" y="74" text-anchor="middle" fill="#475569" font-size="11.5" font-family="Sarabun, sans-serif">• ขุดคุ้ยและแชร์ข้อมูลผู้อื่นเพื่อประจานทันที</text>
+                <text x="169" y="96" text-anchor="middle" fill="#475569" font-size="11.5" font-family="Sarabun, sans-serif">• ละเมิดศักดิ์ศรีความเป็นมนุษย์และสิทธิส่วนตัว</text>
+                <text x="169" y="118" text-anchor="middle" fill="#be123c" font-size="11.5" font-family="Sarabun, sans-serif" font-weight="600">ผลลัพธ์: เกิดความเสียหายรุนแรงและเสี่ยงผิดกฎหมาย</text>
+
+                <text x="340" y="92" text-anchor="middle" fill="#64748b" font-size="14" font-family="Prompt, sans-serif" font-weight="700">VS</text>
+
+                <rect x="366" y="22" width="290" height="130" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                <text x="511" y="48" text-anchor="middle" fill="#065f46" font-size="13" font-family="Prompt, sans-serif" font-weight="700">มีจริยธรรมดิจิทัล (Digital Empathy)</text>
+                <text x="511" y="74" text-anchor="middle" fill="#475569" font-size="11.5" font-family="Sarabun, sans-serif">• ไตร่ตรองข้อเท็จจริงและบริบทของเวลาก่อนแชร์</text>
+                <text x="511" y="96" text-anchor="middle" fill="#475569" font-size="11.5" font-family="Sarabun, sans-serif">• เคารพความเป็นส่วนตัวและให้โอกาสปรับปรุงตัว</text>
+                <text x="511" y="118" text-anchor="middle" fill="#047857" font-size="11.5" font-family="Sarabun, sans-serif" font-weight="600">ผลลัพธ์: สังคมออนไลน์ปลอดภัยและสร้างสรรค์</text>
+              </svg>
+              <figcaption class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">คำอธิบายภาพ:</strong> แผนภาพเปรียบเทียบผลลัพธ์ทางสังคมและจริยธรรมระหว่างการนำร่องรอยดิจิทัลของผู้อื่นไปเผยแพร่เพื่อประจาน กับการปฏิบัติตนอย่างมีจริยธรรมและเคารพสิทธิความเป็นส่วนตัว
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- เปรียบเทียบทางเลือก 2 ทาง และให้เหตุผลประกอบข้อเสนอ -->
+          <section class="space-y-5">
+            <h2 class="font-heading text-xl font-bold text-slate-900">การเปรียบเทียบทางเลือก 2 ทางเมื่อพบร่องรอยดิจิทัลเชิงลบของผู้อื่น</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- ทางเลือกที่ 1 -->
+              <div class="bg-white rounded-3xl p-6 border-2 border-rose-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-heading font-bold">ทางเลือกที่ 1</span>
+                  <span class="text-xs font-medium text-rose-600">ไม่แนะนำ</span>
+                </div>
+                <h3 class="font-heading text-lg font-bold text-slate-900">
+                  บันทึกภาพ (Capture) และแชร์ต่อในพื้นที่สาธารณะทันทีเพื่อประจานหรือเรียกกระแสสังคม
+                </h3>
+                <div class="space-y-2 text-sm text-slate-700">
+                  <p><strong class="text-slate-900">ข้อดี:</strong> ทำให้เรื่องราวเป็นกระแสอย่างรวดเร็ว และสร้างแรงกดดันทางสังคมในระยะสั้น</p>
+                  <p><strong class="text-rose-700">ข้อเสีย:</strong> ละเมิดสิทธิความเป็นส่วนตัวและศักดิ์ศรีความเป็นมนุษย์ของผู้อื่น อาจเกิดการบิดเบือนข้อเท็จจริงจากบริบทเดิม ผู้ที่ถูกพาดพิงอาจถูกคุกคามรุนแรงเกินกว่าเหตุ และผู้แชร์เองเสี่ยงถูกดำเนินคดีฐานหมิ่นประมาทหรือละเมิดข้อมูลส่วนบุคคล</p>
+                </div>
+              </div>
+
+              <!-- ทางเลือกที่ 2 -->
+              <div class="bg-white rounded-3xl p-6 border-2 border-emerald-400 shadow-md space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-heading font-bold">ทางเลือกที่ 2 (ข้อเสนอแนะ)</span>
+                  <span class="text-xs font-semibold text-emerald-700">✓ แนวทางที่เหมาะสม</span>
+                </div>
+                <h3 class="font-heading text-lg font-bold text-slate-900">
+                  ไตร่ตรองข้อเท็จจริง งดการแชร์ซ้ำเพื่อประจาน และเลือกตักเตือนหรือรายงานผ่านช่องทางที่เหมาะสม
+                </h3>
+                <div class="space-y-2 text-sm text-slate-700">
+                  <p><strong class="text-emerald-700">ข้อดี:</strong> ปกป้องสิทธิความเป็นส่วนตัวและศักดิ์ศรีความเป็นมนุษย์ ลดวงจรการกลั่นแกล้งทางไซเบอร์ เปิดโอกาสให้บุคคลได้เรียนรู้และปรับปรุงตัว และรักษาความน่าเชื่อถือในร่องรอยดิจิทัลของผู้ตัดสินใจเอง</p>
+                  <p><strong class="text-slate-900">ข้อเสีย:</strong> ต้องอาศัยความยับยั้งชั่งใจและการสื่อสารอย่างสร้างสรรค์มากกว่าการแชร์ตามกระแสอารมณ์</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- เหตุผลประกอบข้อเสนอ -->
+            <div class="bg-amber-50 border border-amber-200 rounded-3xl p-6 space-y-2">
+              <h3 class="font-heading font-bold text-amber-950 text-base sm:text-lg">สรุปข้อเสนอแนะพร้อมเหตุผลประกอบเชิงจริยธรรม</h3>
+              <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                <strong>ข้อเสนอแนะ:</strong> ควรเลือก <strong>ทางเลือกที่ 2</strong> เนื่องจากสอดคล้องกับหลักจริยธรรมสากล 3 ประการ ได้แก่ <strong>1) หลักการไม่สร้างอันตราย (Non-maleficence)</strong> ไม่ซ้ำเติมหรือก่อความเสียหายทางจิตใจและชื่อเสียงแก่ผู้อื่น <strong>2) หลักการเคารพความเป็นส่วนตัว (Respect for Privacy)</strong> ไม่นำข้อมูลส่วนบุคคลของผู้อื่นมาเปิดเผยโดยพลการ และ <strong>3) หลักความรับผิดชอบต่อผลลัพธ์ (Accountability)</strong> หากข้อมูลนั้นเป็นอันตรายต่อสังคมจริง ควรรายงานต่อผู้ดูแลแพลตฟอร์มหรือหน่วยงานที่รับผิดชอบโดยตรง แทนการปลุกระดมให้สังคมรุมตัดสิน
+              </p>
+            </div>
+          </section>
+
+          ${renderPageNavigationFooter('ethics')}
+        </div>
+      `;
+    }
+
+    // หน้า 4: ความปลอดภัยดิจิทัล (Digital Security)
+    function getSecurityView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-heading font-medium mb-3">
+              หน้าที่ 4 • ความปลอดภัยดิจิทัล (Digital Security)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">ความเสี่ยง มาตรการป้องกัน และการรับมือเหตุข้อมูลรั่วไหล</h1>
+            <p class="mt-2 text-slate-200 text-sm sm:text-base max-w-3xl leading-relaxed">
+              ร่องรอยดิจิทัลที่ขาดการป้องกันคือช่องโหว่สำคัญที่มิจฉาชีพใช้สวมรอยตัวตนและเจาะระบบบัญชีออนไลน์ การวางมาตรการป้องกันที่ตรงจุดจึงเป็นเกราะด่านแรกที่สำคัญที่สุด
+            </p>
+          </div>
+
+          <!-- ระบุความเสี่ยงอย่างน้อย 2 ข้อ (นำเสนอ 3 ข้อ) พร้อมมาตรการป้องกันที่ตรงกับแต่ละข้อ -->
+          <section class="space-y-4">
+            <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">ความเสี่ยงด้านร่องรอยดิจิทัลและมาตรการป้องกันที่ตรงจุด</h2>
+            <div class="space-y-4">
+              <!-- ความเสี่ยงที่ 1 -->
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-5 space-y-2">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-heading font-bold">ความเสี่ยงที่ 1</span>
+                  <h3 class="font-heading text-lg font-bold text-slate-900">การเปิดเผยข้อมูลส่วนตัวมากเกินไป (Oversharing &amp; Geotagging)</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    การโพสต์ภาพบัตรประชาชน ตั๋วเดินทาง ป้ายทะเบียนรถ หรือเปิดแชร์พิกัดตำแหน่ง (GPS) แบบเรียลไทม์ ทำให้มิจฉาชีพนำไปใช้สวมรอยตัวตน (Identity Theft) หรือคาดเดาคำถามกู้รหัสผ่านได้
+                  </p>
+                </div>
+                <div class="hidden lg:flex lg:col-span-1 justify-center text-slate-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </div>
+                <div class="lg:col-span-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-heading font-semibold">มาตรการป้องกันที่ตรงจุด</span>
+                  <ul class="text-sm text-slate-800 space-y-1.5 pt-1 leading-relaxed">
+                    <li>• ตั้งค่าความเป็นส่วนตัวของบัญชีโซเชียลมีเดียเป็น <strong>ส่วนตัว (Private)</strong> และจำกัดผู้เข้าถึงโพสต์</li>
+                    <li>• ปิดการฝังพิกัดตำแหน่ง (Location / Metadata) ในกล้องถ่ายรูปและแอปโซเชียลมีเดีย</li>
+                    <li>• งดเผยแพร่ภาพเอกสารสำคัญ วันเกิดเต็ม และข้อมูลติดต่อส่วนตัวในพื้นที่สาธารณะ</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- ความเสี่ยงที่ 2 -->
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-5 space-y-2">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-heading font-bold">ความเสี่ยงที่ 2</span>
+                  <h3 class="font-heading text-lg font-bold text-slate-900">การถูกติดตามพฤติกรรมและข้อมูลรั่วไหลจากเว็บไซต์ (Tracking &amp; Data Breach)</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    การกดยอมรับคุกกี้ทั้งหมดโดยไม่อ่านและการใช้รหัสผ่านเดียวกันทุกเว็บไซต์ ทำให้ข้อมูลประวัติการใช้งานและรหัสผ่านรั่วไหลเมื่อระบบของเว็บไซต์ใดเว็บไซต์หนึ่งถูกโจมตี
+                  </p>
+                </div>
+                <div class="hidden lg:flex lg:col-span-1 justify-center text-slate-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </div>
+                <div class="lg:col-span-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-heading font-semibold">มาตรการป้องกันที่ตรงจุด</span>
+                  <ul class="text-sm text-slate-800 space-y-1.5 pt-1 leading-relaxed">
+                    <li>• เลือก <strong>"ปฏิเสธคุกกี้ที่ไม่จำเป็น (Reject Non-Essential Cookies)"</strong> และล้างประวัติเบราว์เซอร์สม่ำเสมอ</li>
+                    <li>• ตั้งรหัสผ่านที่ซับซ้อนและไม่ซ้ำกันในแต่ละบัญชี ร่วมกับการใช้โปรแกรมจัดการรหัสผ่าน (Password Manager)</li>
+                    <li>• เปิดใช้งานการยืนยันตัวตนแบบสองชั้น (2FA / MFA) ทุกบัญชีสำคัญ</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- ความเสี่ยงที่ 3 -->
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-5 space-y-2">
+                  <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-heading font-bold">ความเสี่ยงที่ 3</span>
+                  <h3 class="font-heading text-lg font-bold text-slate-900">การหลอกลวงแบบฟิชชิงเพื่อยึดบัญชี (Phishing &amp; Account Takeover)</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    มิจฉาชีพใช้ข้อมูลร่องรอยดิจิทัลสาธารณะมาสร้างข้อความหรือลิงก์ปลอมที่ดูน่าเชื่อถือ เพื่อหลอกให้กรอกชื่อผู้ใช้และรหัสผ่าน ทำให้เข้ายึดบัญชีและเข้าถึงข้อมูลส่วนตัวทั้งหมด
+                  </p>
+                </div>
+                <div class="hidden lg:flex lg:col-span-1 justify-center text-slate-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </div>
+                <div class="lg:col-span-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-heading font-semibold">มาตรการป้องกันที่ตรงจุด</span>
+                  <ul class="text-sm text-slate-800 space-y-1.5 pt-1 leading-relaxed">
+                    <li>• ตรวจสอบชื่อโดเมน (URL) อย่างละเอียดก่อนกรอกรหัสผ่านทุกครั้ง ไม่คลิกลิงก์แปลกปลอมใน SMS หรืออีเมล</li>
+                    <li>• ตรวจสอบรายการอุปกรณ์ที่กำลังเข้าสู่ระบบ (Active Sessions) ในหน้าตั้งค่าความปลอดภัยเป็นประจำ</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ลำดับการรับมือเบื้องต้นเมื่อเกิดเหตุ (5 ขั้นตอนตามลำดับ) -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-heading font-bold mb-2">Incident Response Protocol</span>
+                <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">ลำดับการรับมือเบื้องต้นเมื่อเกิดเหตุข้อมูลรั่วไหลหรือบัญชีถูกคุกคาม</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-1">
+                  หากพบว่าข้อมูลส่วนตัวรั่วไหล ภาพถูกนำไปใช้โดยไม่ได้รับอนุญาต หรือบัญชีถูกเข้าถึงโดยมิชอบ ให้ปฏิบัติตามลำดับ 5 ขั้นตอนดังนี้:
+                </p>
+              </div>
+              <button type="button" onclick="copyIncidentChecklist()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-heading font-semibold text-xs sm:text-sm transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+                <span>คัดลอกสรุป 5 ขั้นตอน</span>
+              </button>
+            </div>
+            <div id="copy-toast" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2.5 text-xs sm:text-sm text-emerald-800 font-medium">
+              ✓ คัดลอกสรุปลำดับการรับมือ 5 ขั้นตอนไปยังคลิปบอร์ดเรียบร้อยแล้ว
+            </div>
+
+            <!-- ภาพประกอบลำดับการรับมือ 5 ขั้น + คำอธิบายที่มีสาระ -->
+            <figure class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <svg viewBox="0 0 700 150" class="w-full h-auto rounded-xl bg-white border border-slate-100" role="img" aria-label="แผนภาพลำดับ 5 ขั้นตอนการรับมือเมื่อเกิดเหตุข้อมูลรั่วไหล">
+                <rect x="14" y="22" width="122" height="106" rx="12" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+                <text x="75" y="48" text-anchor="middle" fill="#991b1b" font-size="12" font-family="Prompt, sans-serif" font-weight="700">ขั้นที่ 1 ระงับเหตุ</text>
+                <text x="75" y="70" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">เปลี่ยนรหัสผ่านทันที</text>
+                <text x="75" y="88" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">Log out ทุกอุปกรณ์</text>
+                <text x="75" y="106" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">+ เปิดใช้งาน 2FA</text>
+
+                <rect x="151" y="22" width="122" height="106" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="212" y="48" text-anchor="middle" fill="#92400e" font-size="12" font-family="Prompt, sans-serif" font-weight="700">ขั้นที่ 2 เก็บหลักฐาน</text>
+                <text x="212" y="70" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">บันทึกภาพหน้าจอ</text>
+                <text x="212" y="88" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">คัดลอกลิงก์ URL</text>
+                <text x="212" y="106" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">บันทึกวันเวลาเกิดเหตุ</text>
+
+                <rect x="288" y="22" width="122" height="106" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                <text x="349" y="48" text-anchor="middle" fill="#075985" font-size="12" font-family="Prompt, sans-serif" font-weight="700">ขั้นที่ 3 ลบ/ระงับ</text>
+                <text x="349" y="70" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">ลบโพสต์ต้นทาง</text>
+                <text x="349" y="88" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">กดรายงานแพลตฟอร์ม</text>
+                <text x="349" y="106" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">ใช้สิทธิขอให้ลบ PDPA</text>
+
+                <rect x="425" y="22" width="122" height="106" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+                <text x="486" y="48" text-anchor="middle" fill="#5b21b6" font-size="12" font-family="Prompt, sans-serif" font-weight="700">ขั้นที่ 4 แจ้งเตือน</text>
+                <text x="486" y="70" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">เตือนคนใกล้ชิด</text>
+                <text x="486" y="88" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">แจ้งธนาคาร (ถ้าเสี่ยง)</text>
+                <text x="486" y="106" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">แจ้งความ / ร้องเรียน</text>
+
+                <rect x="562" y="22" width="124" height="106" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+                <text x="624" y="48" text-anchor="middle" fill="#065f46" font-size="12" font-family="Prompt, sans-serif" font-weight="700">ขั้นที่ 5 เฝ้าระวัง</text>
+                <text x="624" y="70" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">ค้นหาชื่อตนเอง</text>
+                <text x="624" y="88" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">ตรวจสอบร่องรอยซ้ำ</text>
+                <text x="624" y="106" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Sarabun, sans-serif">อัปเดตความปลอดภัย</text>
+              </svg>
+              <figcaption class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">คำอธิบายภาพ:</strong> แผนภาพแสดงลำดับขั้นตอนการตอบสนองต่อเหตุการณ์ (Incident Response) 5 ขั้นตอน เรียงจากขั้นที่ 1 การระงับการเข้าถึง ไปจนถึงขั้นที่ 5 การเฝ้าระวังร่องรอยดิจิทัลอย่างต่อเนื่อง
+              </figcaption>
+            </figure>
+
+            <ol class="space-y-3 text-sm sm:text-base text-slate-700">
+              <li class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <strong class="font-heading text-slate-900">ลำดับที่ 1 — ระงับเหตุและตัดการเข้าถึง (Contain):</strong> รีบเปลี่ยนรหัสผ่านใหม่ทันที กดออกจากระบบทุกอุปกรณ์ที่ค้างอยู่ (Log out of all sessions) และเปิดใช้งาน 2FA เพื่อตัดสิทธิ์ผู้บุกรุก
+              </li>
+              <li class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <strong class="font-heading text-slate-900">ลำดับที่ 2 — บันทึกและรวบรวมหลักฐาน (Preserve Evidence):</strong> จับภาพหน้าจอ (Screenshot) ที่แสดงเนื้อหา ลิงก์ URL บัญชีผู้กระทำ และวันเวลาที่ปรากฏอย่างชัดเจนก่อนที่หลักฐานจะถูกลบ
+              </li>
+              <li class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <strong class="font-heading text-slate-900">ลำดับที่ 3 — ลบหรือส่งคำร้องขอระงับการเผยแพร่ (Remove &amp; Takedown):</strong> ลบข้อมูลต้นทางหากอยู่ในบัญชีตนเอง หรือกดรายงานการละเมิดต่อผู้ให้บริการแพลตฟอร์ม รวมถึงใช้สิทธิตาม PDPA มาตรา 33 ขอให้ผู้ดูแลเว็บไซต์ลบข้อมูล
+              </li>
+              <li class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <strong class="font-heading text-slate-900">ลำดับที่ 4 — แจ้งเตือนผู้เกี่ยวข้องและหน่วยงานทางการ (Notify &amp; Report):</strong> แจ้งเตือนเพื่อนและครอบครัวหากบัญชีถูกนำไปแอบอ้างยืมเงิน อายัดบัญชีธนาคารหากเกี่ยวข้องกับข้อมูลการเงิน และแจ้งความผ่านระบบแจ้งความออนไลน์ (thaipoliceonline.go.th) หรือสายด่วน 1441
+              </li>
+              <li class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <strong class="font-heading text-slate-900">ลำดับที่ 5 — ตรวจสอบและเฝ้าระวังต่อเนื่อง (Monitor &amp; Audit):</strong> ทดลองค้นหาชื่อ-นามสกุลของตนเองผ่าน Search Engine (Self-Googling) เป็นระยะ และตรวจสอบสิทธิ์การเชื่อมต่อแอปพลิเคชันภายนอก (Third-Party Apps) เพื่อป้องกันเหตุซ้ำ
+              </li>
+            </ol>
+          </section>
+
+          ${renderPageNavigationFooter('security')}
+        </div>
+      `;
+    }
+
+    // หน้า 5: กรณีศึกษา (Case Study)
+    function getCaseStudyView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-heading font-medium mb-3">
+              หน้าที่ 5 • กรณีศึกษา (Case Study - ข้อมูลสมมติ)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">กรณีศึกษา: ร่องรอยโพสต์ในอดีตกับโอกาสในการฝึกงานของ "นายปั้น"</h1>
+            <p class="mt-2 text-slate-200 text-sm sm:text-base max-w-3xl leading-relaxed">
+              เหตุการณ์จำลองเพื่อฝึกวิเคราะห์ผลกระทบของ Digital Footprint ครบทั้ง 3 มิติ (กฎหมาย จริยธรรม และความปลอดภัยดิจิทัล) พร้อมแนวทางรับมืออย่างเป็นระบบ
+            </p>
+          </div>
+
+          <!-- บริบท ผู้เกี่ยวข้อง และจุดตัดสินใจ -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-heading font-bold">บริบทเหตุการณ์จำลอง (Context)</span>
+                <span class="text-xs text-slate-500">*ชื่อบุคคลและองค์กรเป็นข้อมูลสมมติเพื่อการศึกษา</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed text-base">
+                <strong>"นายปั้น" (นามสมมติ)</strong> นักศึกษาชั้นปีที่ 4 สาขาเทคโนโลยีดิจิทัล ได้ยื่นใบสมัครเข้าฝึกงานในตำแหน่งผู้ช่วยนักวิเคราะห์ข้อมูลที่บริษัทเทคโนโลยีสมมติแห่งหนึ่ง โดยระบุชื่อจริงและลิงก์พอร์ตโฟลิโอออนไลน์ในเรซูเม่ ระหว่างการคัดเลือก ฝ่ายทรัพยากรบุคคล (HR) ได้ค้นหาชื่อของนายปั้นบน Search Engine และพบบัญชีโซเชียลมีเดียส่วนตัวที่ตั้งค่าเป็นสาธารณะ (Public) ซึ่งมีโพสต์เก่าเมื่อ 4 ปีก่อนสมัยเรียนมัธยมปลาย โดยในโพสต์นั้นนายปั้นได้แอบถ่ายภาพของ <strong>"นายเอ" (นามสมมติ)</strong> เพื่อนร่วมชั้นในท่าทางที่น่าอับอาย พร้อมพิมพ์ข้อความล้อเลียนและติดแท็กชื่อจริงของนายเอไว้ โพสต์ดังกล่าวยังคงอยู่และถูกแชร์ต่อในกลุ่มสาธารณะ
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- ผู้เกี่ยวข้อง -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h2 class="font-heading text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                  ผู้เกี่ยวข้องในเหตุการณ์ (Stakeholders)
+                </h2>
+                <ul class="text-sm text-slate-700 space-y-1.5 leading-relaxed">
+                  <li><strong>1. นายปั้น (นามสมมติ):</strong> เจ้าของร่องรอยดิจิทัลและผู้สมัครฝึกงาน</li>
+                  <li><strong>2. นายเอ (นามสมมติ):</strong> เพื่อนร่วมชั้นในอดีตที่ถูกแอบถ่ายและเปิดเผยข้อมูลจนได้รับความอับอาย</li>
+                  <li><strong>3. ฝ่ายทรัพยากรบุคคล (HR) และบริษัท:</strong> ผู้ประเมินคุณสมบัติและความน่าเชื่อถือของผู้สมัคร</li>
+                  <li><strong>4. ผู้ใช้งานออนไลน์ทั่วไป:</strong> ผู้ที่สามารถค้นหาและแชร์ต่อโพสต์สาธารณะดังกล่าว</li>
+                </ul>
+              </div>
+
+              <!-- จุดตัดสินใจ -->
+              <div class="p-5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5">
+                <h2 class="font-heading text-lg font-bold text-amber-950 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                  จุดตัดสินใจสำคัญ (Decision Point)
+                </h2>
+                <p class="text-sm text-slate-800 leading-relaxed">
+                  เมื่อนายปั้นทราบจากเพื่อนว่าโพสต์เก่าดังกล่าวยังปรากฏในการค้นหาสาธารณะและอาจกระทบต่อผลการคัดเลือกฝึกงาน นายปั้นต้องตัดสินใจว่าจะ <strong>"เพิกเฉยหรือแอบลบโพสต์เงียบๆ แล้วปฏิเสธหากถูกถาม"</strong> หรือจะ <strong>"ดำเนินการลบโพสต์อย่างโปร่งใส ติดต่อขอโทษนายเอผู้เสียหายอย่างจริงใจ ตั้งค่าความปลอดภัยบัญชีใหม่ และเตรียมชี้แจงบทเรียนการเติบโตทางความคิดต่อบริษัทอย่างซื่อสัตย์"</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- กิจกรรมจำลองการตัดสินใจ (Interactive Decision Simulator) -->
+            <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-5 space-y-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-600 text-white text-xs font-heading font-bold">ทดลองสวมบทบาทตัดสินใจ</span>
+                <h3 class="font-heading text-base sm:text-lg font-bold text-slate-900 mt-1">หากคุณเป็น "นายปั้น" คุณจะเลือกแนวทางใด? (กดเลือกเพื่อดูผลลัพธ์จำลอง)</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button type="button" onclick="selectCaseSim('A')" class="text-left p-4 rounded-2xl border transition-all ${selectedCaseSimulation === 'A' ? 'bg-rose-50 border-rose-500 ring-1 ring-rose-500' : 'bg-white border-slate-200 hover:border-rose-300'}">
+                  <div class="font-heading font-bold text-sm text-rose-800">ทางเลือก A: แอบลบโพสต์เงียบๆ และปฏิเสธหากถูกถาม</div>
+                  <p class="text-xs text-slate-600 mt-1">หวังว่าฝ่าย HR จะไม่ทันสังเกตเห็น และไม่ต้องพูดถึงเรื่องในอดีต</p>
+                </button>
+                <button type="button" onclick="selectCaseSim('B')" class="text-left p-4 rounded-2xl border transition-all ${selectedCaseSimulation === 'B' ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500' : 'bg-white border-slate-200 hover:border-emerald-300'}">
+                  <div class="font-heading font-bold text-sm text-emerald-800">ทางเลือก B: ลบโพสต์ ขอโทษนายเอ และชี้แจงอย่างซื่อสัตย์</div>
+                  <p class="text-xs text-slate-600 mt-1">รับผิดชอบต่อผู้เสียหาย ปรับตั้งค่าความปลอดภัย และอธิบายการเติบโตทางความคิด</p>
+                </button>
+              </div>
+              ${selectedCaseSimulation === 'A' ? `
+                <div class="p-4 rounded-xl bg-rose-100/80 border border-rose-300 text-sm text-rose-950 space-y-1">
+                  <p class="font-heading font-bold">ผลลัพธ์จำลองของทางเลือก A (ความเสี่ยงสูง):</p>
+                  <p>แม้โพสต์ต้นทางจะถูกลบ แต่ภาพแคปหน้าจอและแคชใน Search Engine อาจยังหลงเหลืออยู่ หากฝ่าย HR สอบถามแล้วนายปั้นปฏิเสธ จะถูกมองว่าขาดความซื่อสัตย์ (Integrity) และนายเอยังคงรู้สึกไม่ได้รับการเยียวยาทางจิตใจ</p>
+                </div>
+              ` : selectedCaseSimulation === 'B' ? `
+                <div class="p-4 rounded-xl bg-emerald-100/80 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                  <p class="font-heading font-bold">ผลลัพธ์จำลองของทางเลือก B (แนวทางที่เหมาะสมที่สุด):</p>
+                  <p>ยุติการละเมิดสิทธิส่วนบุคคลตามหลัก PDPA ทันที ช่วยเยียวยาความรู้สึกของนายเออย่างจริงใจ และแสดงให้องค์กรเห็นถึงวุฒิภาวะ ความรับผิดชอบ และความซื่อสัตย์ในปัจจุบัน</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- ภาพประกอบการวิเคราะห์ 3 มิติ + คำอธิบายที่มีสาระ -->
+            <figure class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <svg viewBox="0 0 680 170" class="w-full h-auto rounded-xl bg-white border border-slate-100" role="img" aria-label="แผนภาพวิเคราะห์กรณีศึกษานายปั้นครบ 3 มิติ">
+                <rect x="20" y="20" width="200" height="130" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+                <text x="120" y="48" text-anchor="middle" fill="#312e81" font-size="13" font-family="Prompt, sans-serif" font-weight="700">มิติที่ 1: กฎหมายดิจิทัล</text>
+                <text x="120" y="74" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• เผยแพร่ภาพ/ชื่อผู้อื่นโดยไม่ยินยอม</text>
+                <text x="120" y="95" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• ขัดต่อหลัก PDPA และเสี่ยงผิด</text>
+                <text x="120" y="114" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">  พ.ร.บ. คอมพิวเตอร์ฯ ม.16</text>
+
+                <rect x="240" y="20" width="200" height="130" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <text x="340" y="48" text-anchor="middle" fill="#78350f" font-size="13" font-family="Prompt, sans-serif" font-weight="700">มิติที่ 2: จริยธรรมดิจิทัล</text>
+                <text x="340" y="74" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• การกลั่นแกล้งทางไซเบอร์ (ล้อเลียน)</text>
+                <text x="340" y="95" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• ละเมิดศักดิ์ศรีความเป็นมนุษย์</text>
+                <text x="340" y="114" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• ขาดความรับผิดชอบต่อผู้เสียหาย</text>
+
+                <rect x="460" y="20" width="200" height="130" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <text x="560" y="48" text-anchor="middle" fill="#064e3b" font-size="13" font-family="Prompt, sans-serif" font-weight="700">มิติที่ 3: ความปลอดภัย</text>
+                <text x="560" y="74" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• เปิดบัญชีเป็น Public ทั้งหมด</text>
+                <text x="560" y="95" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• ไม่เคยทำ Digital Footprint Audit</text>
+                <text x="560" y="114" text-anchor="middle" fill="#334155" font-size="11" font-family="Sarabun, sans-serif">• ปล่อยข้อมูลเก่าให้ Search Engine เก็บ</text>
+              </svg>
+              <figcaption class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">คำอธิบายภาพ:</strong> แผนภาพสรุปการวิเคราะห์กรณีศึกษาของ "นายปั้น" ครบทั้ง 3 มิติ ได้แก่ มิติด้านกฎหมาย มิติด้านจริยธรรม และมิติด้านความปลอดภัยดิจิทัล
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- วิเคราะห์เหตุการณ์ครบ 3 มิติอย่างละเอียด -->
+          <section class="space-y-4">
+            <h2 class="font-heading text-xl font-bold text-slate-900">การวิเคราะห์เหตุการณ์ครบ 3 มิติ</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- มิติที่ 1: กฎหมาย -->
+              <div class="bg-white rounded-3xl p-6 border border-indigo-200 shadow-sm space-y-3">
+                <span class="inline-block px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">1. มิติด้านกฎหมาย</span>
+                <h3 class="font-heading font-bold text-slate-900 text-base">การละเมิดข้อมูลส่วนบุคคลและสิทธิในภาพถ่าย</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  การโพสต์ภาพถ่ายและชื่อจริงของนายเอโดยไม่ได้รับความยินยอม เป็นการเปิดเผยข้อมูลส่วนบุคคลที่ระบุตัวตนได้โดยไม่มีฐานทางกฎหมายตาม <strong>พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)</strong> อีกทั้งการเผยแพร่ภาพในลักษณะล้อเลียนทำให้ผู้เสียหายอับอายและเสียชื่อเสียง ยังอาจเข้าข่ายความผิดตาม <strong>พ.ร.บ. คอมพิวเตอร์ฯ มาตรา 16</strong> และความรับผิดทางแพ่งฐานละเมิด (ป.พ.พ. มาตรา 420) นายเอมีสิทธิทางกฎหมายที่จะเรียกร้องให้ลบข้อมูลและเรียกร้องค่าเสียหายได้
+                </p>
+              </div>
+
+              <!-- มิติที่ 2: จริยธรรม -->
+              <div class="bg-white rounded-3xl p-6 border border-amber-200 shadow-sm space-y-3">
+                <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-heading font-bold">2. มิติด้านจริยธรรม</span>
+                <h3 class="font-heading font-bold text-slate-900 text-base">ผลกระทบระยะยาวจากการกลั่นแกล้งทางไซเบอร์</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  แม้เหตุการณ์จะเกิดขึ้นเมื่อ 4 ปีก่อนด้วยความคึกคะนอง แต่ร่องรอยดิจิทัลยังคงสร้างความอับอายและความเสียหายทางจิตใจให้แก่นายเออย่างต่อเนื่อง (Persistent Harm) ในมุมมองขององค์กรผู้รับสมัครงาน พฤติกรรมดังกล่าวสะท้อนถึงการขาดความเคารพต่อผู้อื่นและขาดวุฒิภาวะทางดิจิทัล หากนายปั้นเลือกปัดความรับผิดชอบหรือโกหก ยิ่งแสดงถึงการขาดจริยธรรมด้านความซื่อสัตย์ (Integrity)
+                </p>
+              </div>
+
+              <!-- มิติที่ 3: ความปลอดภัย -->
+              <div class="bg-white rounded-3xl p-6 border border-emerald-200 shadow-sm space-y-3">
+                <span class="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-heading font-bold">3. มิติด้านความปลอดภัยดิจิทัล</span>
+                <h3 class="font-heading font-bold text-slate-900 text-base">ช่องโหว่จากการตั้งค่าความเป็นส่วนตัวและขาดการตรวจสอบ</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  นายปั้นปล่อยให้บัญชีโซเชียลมีเดียส่วนตัวตั้งค่าเป็นสาธารณะ (Public) ทั้งหมดโดยไม่จำกัดกลุ่มผู้เข้าถึง ไม่เคยตรวจสอบร่องรอยดิจิทัลย้อนหลังของตนเอง (Digital Footprint Audit) และใช้บัญชีส่วนตัวปะปนกับบัญชีสำหรับนำเสนอผลงานวิชาชีพ ทำให้เครื่องมือค้นหา (Search Engine) จัดทำดัชนีข้อมูลที่ไม่เหมาะสมขึ้นมาแสดงควบคู่กับชื่อจริงของตน
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- เสนอวิธีรับมือพร้อมเหตุผล -->
+          <section class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg">
+            <h2 class="font-heading text-xl sm:text-2xl font-bold text-sky-400">แนวทางรับมือที่เสนอแนะสำหรับ "นายปั้น" พร้อมเหตุผลประกอบ</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 space-y-2">
+                <div class="text-xs font-heading font-bold text-indigo-300 uppercase">ขั้นที่ 1 • ด้านกฎหมายและความปลอดภัย</div>
+                <h3 class="font-heading font-bold text-base text-white">ลบโพสต์ต้นทางและจำกัดการเข้าถึงทันที</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                  <strong>เหตุผล:</strong> เพื่อยุติการละเมิดสิทธิส่วนบุคคลของนายเอตามหลัก PDPA ทันที จากนั้นปรับตั้งค่าบัญชีส่วนตัวเป็น Private ตรวจสอบโพสต์เก่าทั้งหมด และยื่นคำร้องขอให้ Search Engine ลบผลการค้นหาที่ล้าสมัย (Remove Outdated Content)
+                </p>
+              </div>
+
+              <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 space-y-2">
+                <div class="text-xs font-heading font-bold text-amber-300 uppercase">ขั้นที่ 2 • ด้านจริยธรรมและการเยียวยา</div>
+                <h3 class="font-heading font-bold text-base text-white">ติดต่อขอโทษผู้เสียหายอย่างจริงใจ</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                  <strong>เหตุผล:</strong> เพื่อแสดงความรับผิดชอบทางศีลธรรม (Accountability) ต่อผลกระทบทางจิตใจที่เกิดขึ้นกับนายเอ ยอมรับความผิดพลาดในอดีตโดยไม่แก้ตัว และแจ้งให้นายเอมั่นใจว่าได้ลบข้อมูลดังกล่าวออกทั้งหมดแล้ว
+                </p>
+              </div>
+
+              <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 space-y-2">
+                <div class="text-xs font-heading font-bold text-emerald-300 uppercase">ขั้นที่ 3 • ด้านการสื่อสารกับองค์กร</div>
+                <h3 class="font-heading font-bold text-base text-white">ชี้แจงบทเรียนที่เติบโตขึ้นอย่างซื่อสัตย์</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                  <strong>เหตุผล:</strong> หากฝ่าย HR สอบถามในการสัมภาษณ์ นายปั้นควรยอมรับอย่างตรงไปตรงมาว่าเป็นความผิดพลาดในวัยเรียน อธิบายว่าได้ดำเนินการแก้ไข ลบโพสต์ และขอโทษผู้เสียหายเรียบร้อยแล้ว ซึ่งสะท้อนวุฒิภาวะและความรับผิดชอบในปัจจุบันได้ดีกว่าการปกปิด
+                </p>
+              </div>
+            </div>
+          </section>
+
+          ${renderPageNavigationFooter('case-study')}
+        </div>
+      `;
+    }
+
+    // หน้า 6: แบบทดสอบ (Quiz)
+    function getQuizView() {
+      const answeredCount = Object.keys(userQuizAnswers).length;
+      let score = 0;
+      if (isQuizSubmitted) {
+        QUIZ_QUESTIONS.forEach(q => {
+          if (userQuizAnswers[q.id] === q.correctIndex) score++;
+        });
+      }
+
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-sky-800 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-400/25 border border-sky-300/40 text-sky-100 text-xs font-heading font-medium mb-3">
+              หน้าที่ 6 • แบบทดสอบวัดความเข้าใจ (Quiz)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">แบบทดสอบเรื่อง Digital Footprint ครบทั้ง 3 มิติ</h1>
+            <p class="mt-2 text-slate-200 text-sm sm:text-base max-w-3xl leading-relaxed">
+              แบบทดสอบจำนวน 6 ข้อ ครอบคลุมทั้งมิติด้านกฎหมาย จริยธรรม และความปลอดภัยดิจิทัล พร้อมคำถามเชิงสถานการณ์ <strong>สามารถทำแบบทดสอบได้ทันทีโดยไม่ต้องกรอกข้อมูลระบุตัวตน</strong>
+            </p>
+          </div>
+
+          <!-- กล่องแจ้งเตือนแบบอินไลน์ (แทนการใช้ alert()) -->
+          <div id="quiz-alert-box" class="hidden rounded-2xl bg-rose-50 border border-rose-300 p-4 text-rose-800 text-sm flex items-center gap-3">
+            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="quiz-alert-text">กรุณาตอบคำถามให้ครบทั้ง 6 ข้อก่อนกดส่งคำตอบ</span>
+          </div>
+
+          <!-- แสดงผลคะแนนเมื่อส่งคำตอบแล้ว -->
+          ${isQuizSubmitted ? `
+            <div id="quiz-result-summary" class="rounded-3xl bg-white border-2 ${score >= 5 ? 'border-emerald-400' : score >= 3 ? 'border-sky-400' : 'border-amber-400'} p-6 sm:p-8 shadow-md space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <span class="text-xs font-heading font-bold uppercase tracking-wider text-slate-500">ผลการประเมินความเข้าใจ</span>
+                  <h2 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
+                    คุณได้คะแนน <span class="${score >= 5 ? 'text-emerald-600' : 'text-sky-600'}">${score} / ${QUIZ_QUESTIONS.length}</span> คะแนน
+                    <span class="text-base font-medium text-slate-500">(${Math.round((score / QUIZ_QUESTIONS.length) * 100)}%)</span>
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-700">
+                    ${score === 6
+                      ? 'ยอดเยี่ยมมาก! คุณมีความเข้าใจอย่างถ่องแท้ครบทั้งมิติด้านกฎหมาย จริยธรรม และความปลอดภัยของ Digital Footprint'
+                      : score >= 4
+                      ? 'ทำได้ดีมาก! คุณเข้าใจหลักการสำคัญส่วนใหญ่แล้ว สามารถทบทวนคำอธิบายเฉลยรายข้อด้านล่างเพิ่มเติมได้'
+                      : 'แนะนำให้อ่านคำอธิบายเฉลยรายข้อด้านล่าง และทบทวนเนื้อหาทั้ง 3 มิติอีกครั้ง เพื่อเสริมสร้างความเข้าใจให้แม่นยำยิ่งขึ้น'}
+                  </p>
+                </div>
+                <button type="button" onclick="resetQuiz()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-semibold text-sm shadow transition-all shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                  <span>ทำแบบทดสอบอีกครั้ง</span>
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- แถบสถานะจำนวนข้อที่ตอบแล้ว -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-sm text-slate-700 font-medium">
+                ความคืบหน้าการทำแบบทดสอบ: ตอบแล้ว <strong id="quiz-answered-count" class="text-sky-700">${answeredCount}</strong> จาก ${QUIZ_QUESTIONS.length} ข้อ
+              </span>
+              <span class="text-xs text-slate-500">เลือกคำตอบที่ถูกต้องที่สุดเพียง 1 ข้อต่อคำถาม</span>
+            </div>
+          `}
+
+          <!-- รายการคำถามทั้งหมด 6 ข้อ -->
+          <form id="quiz-form" onsubmit="submitQuiz(event)" class="space-y-6">
+            ${QUIZ_QUESTIONS.map((q, qIdx) => {
+              const selected = userQuizAnswers[q.id];
+              const isCorrect = selected === q.correctIndex;
+
+              return `
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border ${isQuizSubmitted ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} shadow-sm space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-heading font-bold">ข้อที่ ${qIdx + 1}</span>
+                      <span class="px-3 py-1 rounded-lg ${q.badgeColor} text-xs font-heading font-semibold">${q.dimension}</span>
+                    </div>
+                    ${isQuizSubmitted ? `
+                      <span class="px-3 py-1 rounded-full text-xs font-heading font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        ${isCorrect ? '✓ ตอบถูกต้อง (+1 คะแนน)' : '✕ ตอบไม่ถูกต้อง (0 คะแนน)'}
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  <h3 class="font-heading text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+                    ${q.question}
+                  </h3>
+
+                  <div class="space-y-2.5">
+                    ${q.options.map((opt, optIdx) => {
+                      const thaiLetters = ['ก', 'ข', 'ค', 'ง'];
+                      const isChecked = selected === optIdx;
+                      let optionStyle = 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 text-slate-800';
+                      let badgeText = '';
+
+                      if (!isQuizSubmitted && isChecked) {
+                        optionStyle = 'border-sky-600 bg-sky-50 text-sky-950 ring-1 ring-sky-600';
+                      } else if (isQuizSubmitted) {
+                        if (optIdx === q.correctIndex) {
+                          optionStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
+                          badgeText = '<span class="ml-auto text-xs font-heading font-bold text-emerald-700 shrink-0">✓ คำตอบที่ถูกต้อง</span>';
+                        } else if (isChecked && optIdx !== q.correctIndex) {
+                          optionStyle = 'border-rose-400 bg-rose-50 text-rose-950';
+                          badgeText = '<span class="ml-auto text-xs font-heading font-bold text-rose-700 shrink-0">✕ คำตอบที่คุณเลือก</span>';
+                        } else {
+                          optionStyle = 'border-slate-200 opacity-70 text-slate-600';
+                        }
+                      }
+
+                      return `
+                        <label class="flex items-start sm:items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all ${optionStyle}">
+                          <input
+                            type="radio"
+                            name="question_${q.id}"
+                            value="${optIdx}"
+                            ${isChecked ? 'checked' : ''}
+                            ${isQuizSubmitted ? 'disabled' : ''}
+                            onchange="selectQuizOption(${q.id}, ${optIdx})"
+                            class="mt-1 sm:mt-0 w-4 h-4 text-sky-600 focus:ring-sky-500 shrink-0"
+                          />
+                          <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-heading font-bold flex items-center justify-center shrink-0">${thaiLetters[optIdx]}</span>
+                          <span class="text-sm sm:text-base leading-relaxed">${opt}</span>
+                          ${badgeText}
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <!-- คำอธิบายเฉลยรายข้อ (แสดงทันทีหลังตรวจคำตอบ) -->
+                  ${isQuizSubmitted ? `
+                    <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                      <div class="text-xs font-heading font-bold text-sky-800 uppercase">คำอธิบายเฉลยข้อที่ ${qIdx + 1}</div>
+                      <p class="text-sm text-slate-700 leading-relaxed">${q.explanation}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+
+            <!-- ปุ่มส่งคำตอบ หรือ ทำแบบทดสอบใหม่ -->
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+              ${!isQuizSubmitted ? `
+                <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-base shadow-lg shadow-sky-600/25 transition-all">
+                  ส่งคำตอบและตรวจคะแนน
+                </button>
+              ` : `
+                <button type="button" onclick="resetQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-bold text-base shadow-lg transition-all">
+                  ล้างคำตอบและทำแบบทดสอบใหม่
+                </button>
+              `}
+            </div>
+          </form>
+
+          ${renderPageNavigationFooter('quiz')}
+        </div>
+      `;
+    }
+
+    // หน้า 7: แหล่งอ้างอิงและผู้จัดทำ (References and Credits)
+    function getReferencesView() {
+      return `
+        <div class="page-fade-in space-y-8">
+          <!-- ส่วนหัวหน้า -->
+          <div class="bg-gradient-to-r from-slate-900 to-sky-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-heading font-medium mb-3">
+              หน้าที่ 7 • แหล่งอ้างอิงและผู้จัดทำ (References &amp; Credits)
+            </span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold">แหล่งข้อมูลอ้างอิง เครดิตสื่อ และข้อมูลผู้จัดทำ</h1>
+            <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+              รวบรวมแหล่งอ้างอิงทางกฎหมายและวิชาการที่ตรวจสอบได้จริง พร้อมระบุเครดิตการจัดทำสื่อและการคุ้มครองข้อมูลส่วนบุคคล
+            </p>
+          </div>
+
+          <!-- แหล่งอ้างอิงอย่างน้อย 3 แหล่ง โดยมีแหล่งทางการอย่างน้อย 1 แหล่ง -->
+          <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">รายการแหล่งอ้างอิง (4 แหล่งทางการและวิชาการ)</h2>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold">✓ ตรวจสอบลิงก์ต้นฉบับได้จริง</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- แหล่งอ้างอิงที่ 1 (แหล่งทางการ - กฎหมายต้นฉบับ) -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">แหล่งอ้างอิงที่ 1 (กฎหมายทางการ)</span>
+                </div>
+                <h3 class="font-heading font-bold text-slate-900 text-base">
+                  พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
+                </h3>
+                <p class="text-sm text-slate-600">
+                  <strong>หน่วยงาน/ผู้เผยแพร่:</strong> ราชกิจจานุเบกษา เล่ม 136 ตอนที่ 69 ก (27 พฤษภาคม 2562) และสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส. / PDPC)
+                </p>
+                <div class="pt-1 flex flex-wrap gap-4 text-xs sm:text-sm">
+                  <a href="https://www.ratchakitcha.soc.go.th/DATA/PDF/2562/A/069/T_0052.PDF" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-medium break-all">
+                    https://www.ratchakitcha.soc.go.th/DATA/PDF/2562/A/069/T_0052.PDF ↗
+                  </a>
+                  <a href="https://www.pdpc.or.th/" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-medium">
+                    https://www.pdpc.or.th/ ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- แหล่งอ้างอิงที่ 2 (แหล่งทางการ - กฎหมายต้นฉบับ) -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-heading font-bold">แหล่งอ้างอิงที่ 2 (กฎหมายทางการ)</span>
+                </div>
+                <h3 class="font-heading font-bold text-slate-900 text-base">
+                  พระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ (ฉบับที่ 2) พ.ศ. 2560
+                </h3>
+                <p class="text-sm text-slate-600">
+                  <strong>หน่วยงาน/ผู้เผยแพร่:</strong> ราชกิจจานุเบกษา เล่ม 134 ตอนที่ 10 ก (24 มกราคม 2560) / กระทรวงดิจิทัลเพื่อเศรษฐกิจและสังคม (MDES)
+                </p>
+                <div class="pt-1 text-xs sm:text-sm">
+                  <a href="https://www.ratchakitcha.soc.go.th/DATA/PDF/2560/A/010/24.PDF" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-medium break-all">
+                    https://www.ratchakitcha.soc.go.th/DATA/PDF/2560/A/010/24.PDF ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- แหล่งอ้างอิงที่ 3 (หน่วยงานทางการด้านดิจิทัล) -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-heading font-bold">แหล่งอ้างอิงที่ 3 (หน่วยงานทางการ)</span>
+                </div>
+                <h3 class="font-heading font-bold text-slate-900 text-base">
+                  องค์ความรู้การรู้เท่าทันดิจิทัล การคุ้มครองความเป็นส่วนตัว และร่องรอยดิจิทัล (Digital Footprint)
+                </h3>
+                <p class="text-sm text-slate-600">
+                  <strong>หน่วยงาน/ผู้เผยแพร่:</strong> สำนักงานพัฒนาธุรกรรมทางอิเล็กทรอนิกส์ (สพธอ. / ETDA)
+                </p>
+                <div class="pt-1 text-xs sm:text-sm">
+                  <a href="https://www.etda.or.th/" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-medium">
+                    https://www.etda.or.th/ ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- แหล่งอ้างอิงที่ 4 (หน่วยงานทางการด้านความมั่นคงปลอดภัยไซเบอร์) -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-heading font-bold">แหล่งอ้างอิงที่ 4 (หน่วยงานทางการ)</span>
+                </div>
+                <h3 class="font-heading font-bold text-slate-900 text-base">
+                  แนวทางการรักษาความมั่นคงปลอดภัยไซเบอร์และการรับมือภัยคุกคามทางออนไลน์สำหรับประชาชน
+                </h3>
+                <p class="text-sm text-slate-600">
+                  <strong>หน่วยงาน/ผู้เผยแพร่:</strong> สำนักงานคณะกรรมการการรักษาความมั่นคงปลอดภัยไซเบอร์แห่งชาติ (สกมช. / NCSA) และ ThaiCERT
+                </p>
+                <div class="pt-1 text-xs sm:text-sm">
+                  <a href="https://www.ncsa.or.th/" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-medium">
+                    https://www.ncsa.or.th/ ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ข้อมูลผู้จัดทำ ชื่อโครงการ และเครดิตสื่อ -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- ข้อมูลผู้จัดทำและโครงการ -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <h2 class="font-heading text-xl font-bold text-slate-900">ข้อมูลผู้จัดทำและชื่อโครงการ</h2>
+              <dl class="space-y-2.5 text-sm sm:text-base">
+                <div>
+                  <dt class="text-xs font-heading font-semibold text-slate-500 uppercase">ชื่อโครงการ / เว็บแอปพลิเคชัน</dt>
+                  <dd class="font-semibold text-slate-900 mt-0.5">Digital Footprint ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-heading font-semibold text-slate-500 uppercase">ผู้จัดทำ</dt>
+                  <dd class="font-bold text-sky-700 text-lg mt-0.5">ภคมน พรมดี</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-heading font-semibold text-slate-500 uppercase">ขอบเขตเนื้อหา</dt>
+                  <dd class="text-slate-700 mt-0.5">กฎหมายดิจิทัล จริยธรรมดิจิทัล และความปลอดภัยของข้อมูลส่วนบุคคล</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- เครดิตสื่อและเครื่องมือที่ใช้พัฒนา -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 class="font-heading text-xl font-bold text-slate-900">เครดิตสื่อและเครื่องมือพัฒนา</h2>
+              <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                <li>
+                  <strong>ภาพประกอบอินโฟกราฟิก (Custom SVG Diagrams):</strong> ออกแบบและสร้างสรรค์ขึ้นเองทั้งหมดในรูปแบบภาพเวกเตอร์ (SVG) สำหรับโครงการนี้โดยเฉพาะ ไม่ละเมิดลิขสิทธิ์บุคคลภายนอก
+                </li>
+                <li>
+                  <strong>ชุดไอคอน (UI Icons):</strong> ไอคอนเวกเตอร์แบบโอเพนซอร์ส (Heroicons / MIT License)
+                </li>
+                <li>
+                  <strong>แบบอักษร (Typography):</strong> ฟอนต์ภาษาไทย "Prompt" และ "Sarabun" จาก Google Fonts (SIL Open Font License)
+                </li>
+                <li>
+                  <strong>เทคโนโลยีเว็บ:</strong> พัฒนาด้วย HTML5, Tailwind CSS และ JavaScript พร้อมระบบนำทาง URL ครบ 7 หน้า
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          ${renderPageNavigationFooter('references')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ระบบนำทาง (Client-side URL Hash Router) และฟังก์ชันจัดการแบบทดสอบ
+    // =========================================================================
+
+    function getCurrentRouteFromHash() {
+      const hash = window.location.hash.replace('#', '').trim();
+      const valid = ROUTES.find(r => r.id === hash);
+      return valid ? valid.id : 'home';
+    }
+
+    function navigateTo(routeId, event) {
+      if (event) {
+        event.preventDefault();
+      }
+      const valid = ROUTES.find(r => r.id === routeId);
+      const targetRoute = valid ? valid.id : 'home';
+
+      // อัปเดต URL Hash เพื่อให้แต่ละหน้ามีเส้นทางของตนเอง
+      if (window.location.hash !== `#${targetRoute}`) {
+        window.location.hash = targetRoute;
+      } else {
+        renderRoute(targetRoute);
+      }
+
+      // ปิดเมนูมือถือหากเปิดอยู่
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        toggleMobileMenu(false);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRoute(routeId) {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      visitedRoutes.add(routeId);
+
+      switch (routeId) {
+        case 'law':
+          container.innerHTML = getLawView();
+          break;
+        case 'ethics':
+          container.innerHTML = getEthicsView();
+          break;
+        case 'security':
+          container.innerHTML = getSecurityView();
+          break;
+        case 'case-study':
+          container.innerHTML = getCaseStudyView();
+          break;
+        case 'quiz':
+          container.innerHTML = getQuizView();
+          break;
+        case 'references':
+          container.innerHTML = getReferencesView();
+          break;
+        case 'home':
+        default:
+          container.innerHTML = getHomeView();
+          break;
+      }
+
+      updateNavigationUI(routeId);
+    }
+
+    function updateNavigationUI(activeRouteId) {
+      const routeObj = ROUTES.find(r => r.id === activeRouteId) || ROUTES[0];
+
+      // อัปเดต Title ของเบราว์เซอร์
+      document.title = `${routeObj.shortTitle} | Digital Footprint ร่องรอยดิจิทัลที่ทิ้งไว้บนโลกออนไลน์`;
+
+      // อัปเดตแถบแสดงเส้นทางปัจจุบันและความคืบหน้า
+      const routeBadge = document.getElementById('current-route-badge');
+      const pageLabel = document.getElementById('current-page-label');
+      const visitedCountEl = document.getElementById('visited-count');
+      const progressBarEl = document.getElementById('visited-progress-bar');
+
+      if (routeBadge) routeBadge.textContent = `#${activeRouteId}`;
+      if (pageLabel) pageLabel.textContent = `— ${routeObj.title}`;
+      if (visitedCountEl) visitedCountEl.textContent = visitedRoutes.size;
+      if (progressBarEl) progressBarEl.style.width = `${(visitedRoutes.size / ROUTES.length) * 100}%`;
+
+      // ไฮไลต์เมนู Desktop
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const isCurrent = link.getAttribute('data-route') === activeRouteId;
+        if (isCurrent) {
+          link.className = 'nav-link px-3 py-2 rounded-xl text-sm font-heading font-semibold bg-sky-600 text-white shadow-sm transition-colors';
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.className = 'nav-link px-3 py-2 rounded-xl text-sm font-heading font-medium text-slate-700 hover:text-sky-700 hover:bg-sky-50 transition-colors';
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      // ไฮไลต์เมนู Mobile
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        const isCurrent = link.getAttribute('data-route') === activeRouteId;
+        if (isCurrent) {
+          link.className = 'mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-semibold bg-sky-600 text-white shadow-sm';
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.className = 'mobile-nav-link flex items-center gap-2 px-3.5 py-3 rounded-xl text-sm font-heading font-medium text-slate-700 hover:bg-slate-100';
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+
+      if (shouldOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      }
+    }
+
+    // ฟังก์ชันจัดการแบบทดสอบ
+    function selectQuizOption(questionId, optionIndex) {
+      if (isQuizSubmitted) return;
+      userQuizAnswers[questionId] = optionIndex;
+
+      // อัปเดตตัวนับจำนวนข้อที่ตอบแล้วทันที
+      const countEl = document.getElementById('quiz-answered-count');
+      if (countEl) {
+        countEl.textContent = Object.keys(userQuizAnswers).length;
+      }
+
+      // ซ่อนกล่องแจ้งเตือนหากผู้ใช้เริ่มตอบเพิ่ม
+      const alertBox = document.getElementById('quiz-alert-box');
+      if (alertBox) {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function submitQuiz(event) {
+      event.preventDefault();
+      const answeredCount = Object.keys(userQuizAnswers).length;
+
+      if (answeredCount < QUIZ_QUESTIONS.length) {
+        const missing = QUIZ_QUESTIONS.filter(q => userQuizAnswers[q.id] === undefined).map((q, idx) => {
+          const realIdx = QUIZ_QUESTIONS.findIndex(item => item.id === q.id) + 1;
+          return `ข้อที่ ${realIdx}`;
+        });
+        const alertBox = document.getElementById('quiz-alert-box');
+        const alertText = document.getElementById('quiz-alert-text');
+        if (alertBox && alertText) {
+          alertText.textContent = `กรุณาเลือกคำตอบให้ครบทุกข้อก่อนส่งคำตอบ (ยังไม่ได้ตอบ: ${missing.join(', ')})`;
+          alertBox.classList.remove('hidden');
+          alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      isQuizSubmitted = true;
+      renderRoute('quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      userQuizAnswers = {};
+      isQuizSubmitted = false;
+      renderRoute('quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ฟังก์ชันปรับขนาดตัวอักษรเพื่อการอ่านที่สบายตา
+    function setFontScale(scale) {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('font-scale-lg', 'font-scale-xl');
+      if (scale === 'lg') htmlEl.classList.add('font-scale-lg');
+      if (scale === 'xl') htmlEl.classList.add('font-scale-xl');
+
+      ['normal', 'lg', 'xl'].forEach(key => {
+        const btn = document.getElementById(`font-btn-${key}`);
+        if (!btn) return;
+        if (key === scale) {
+          btn.className = 'px-2 py-0.5 rounded-md text-xs font-heading font-bold bg-sky-600 text-white transition-colors';
+        } else {
+          btn.className = 'px-2 py-0.5 rounded-md text-xs font-heading font-bold text-slate-600 hover:bg-slate-100 transition-colors';
+        }
+      });
+    }
+
+    // ฟังก์ชันกิจกรรม Quick Self-Check ในหน้าแรก
+    function toggleQuickCheckItem(id) {
+      if (quickCheckSelected.has(id)) {
+        quickCheckSelected.delete(id);
+      } else {
+        quickCheckSelected.add(id);
+      }
+      renderRoute('home');
+    }
+
+    function resetQuickCheck() {
+      quickCheckSelected.clear();
+      renderRoute('home');
+    }
+
+    // ฟังก์ชันจำลองการตัดสินใจในหน้ากรณีศึกษา
+    function selectCaseSim(choice) {
+      selectedCaseSimulation = choice;
+      renderRoute('case-study');
+    }
+
+    // ฟังก์ชันคัดลอกสรุป 5 ขั้นตอนรับมือเหตุฉุกเฉิน (ใช้ document.execCommand ตามข้อกำหนด)
+    function copyIncidentChecklist() {
+      const textToCopy = [
+        'ลำดับการรับมือเบื้องต้น 5 ขั้นตอนเมื่อเกิดเหตุข้อมูลรั่วไหลหรือบัญชีถูกคุกคาม:',
+        '1. ระงับเหตุและตัดการเข้าถึง: เปลี่ยนรหัสผ่านทันที กด Log out ทุกอุปกรณ์ และเปิดใช้งาน 2FA',
+        '2. บันทึกและรวบรวมหลักฐาน: จับภาพหน้าจอ คัดลอกลิงก์ URL และบันทึกวันเวลาที่เกิดเหตุ',
+        '3. ลบหรือส่งคำร้องขอระงับการเผยแพร่: ลบโพสต์ต้นทาง กดรายงานแพลตฟอร์ม และใช้สิทธิขอให้ลบตาม PDPA มาตรา 33',
+        '4. แจ้งเตือนผู้เกี่ยวข้องและหน่วยงานทางการ: แจ้งเตือนคนใกล้ชิด อายัดบัญชี (หากเสี่ยง) และแจ้งความออนไลน์ 1441',
+        '5. ตรวจสอบและเฝ้าระวังต่อเนื่อง: ค้นหาชื่อตนเองใน Search Engine และตรวจสิทธิ์แอปที่เชื่อมต่อเป็นประจำ'
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('copy-toast');
+        if (toast) {
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+      } catch (err) {
+        // ข้ามกรณีเบราว์เซอร์จำกัดสิทธิ์
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // อัปเดตแถบความคืบหน้าการเลื่อนหน้าและปุ่มเลื่อนขึ้นด้านบน
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const percent = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+
+      const progressBar = document.getElementById('scroll-progress-bar');
+      if (progressBar) {
+        progressBar.style.width = `${percent}%`;
+      }
+
+      const backBtn = document.getElementById('back-to-top-btn');
+      if (backBtn) {
+        if (scrollTop > 320) {
+          backBtn.classList.remove('hidden');
+        } else {
+          backBtn.classList.add('hidden');
+        }
+      }
+    });
+
+    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บและเมื่อเปลี่ยน URL Hash (รองรับปุ่ม Back/Forward ของเบราว์เซอร์)
+    window.addEventListener('hashchange', () => {
+      renderRoute(getCurrentRouteFromHash());
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.location.hash) {
+        window.history.replaceState(null, '', '#home');
+      }
+      renderRoute(getCurrentRouteFromHash());
+    });
+  </script>
+</body>
+</html>
